@@ -245,3 +245,15 @@ TEST 21: [21] expand
 box: 8.45535pt+ 2.32672ptx 250.0pt
 |Sin expandir DOS|
 ============================================================
+============================================================
+TEST 22: [22] scontents_gput
+============================================================
+> \l__scontents_processed_body_lines_tl=Linea uno con $x^2$ y 50\%.
+Linea dos.%^^Ascheol%.
+iguales: si
+count put=2
+|Linea uno con $x^2$ y 50\%.
+Linea dos.|
+box: 10.52782pt+ 2.45865ptx 250.0pt
+|Linea uno con 𝑥󰉒 y 50%. Linea dos.|
+============================================================

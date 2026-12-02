@@ -96,4 +96,99 @@ For immediate help type H <return>.
 l. ...\scontents_get:nnN { api } { 0 } \l_test_tl
 The sequence 'api' has 3 stored contents, use an index from 1 to 3 or from -3 to -1.
 ============================================================
+=== E. scontents_gput ===
+============================================================
+TEST 7: [7] mismos tokens que el entorno
+============================================================
+Defining \g__scontents_name_put_prop on line ...
+Defining \g__scontents_name_put_int on line ...
+iguales: si
+count put=1
+> \l_tmpa_tl=Primera linea.
+Segunda linea..
+<recently read> }
+l. ...\tl_show:N \l_tmpa_tl
+============================================================
+============================================================
+TEST 8: [8] variantes, vacio y force-eol
+============================================================
+count put=3
+> \l_tmpa_tl=Con V.
+<recently read> }
+l. ...\tl_show:N \l_tmpa_tl
+> \l_tmpa_tl=.
+<recently read> }
+l. ...\tl_show:N \l_tmpa_tl
+> %^^Ascheol%.
+<recently read> }
+l. ......em:Nn \g__scontents_name_put_prop { 3 } }
+> Sin marca.
+<recently read> }
+l. ......em:Nn \g__scontents_name_put_prop { 4 } }
+============================================================
+============================================================
+TEST 9: [9] errores de nombre
+============================================================
+! Package scontents Error: The sequence name 'sc!internal' is reserved on line ....
+For immediate help type H <return>.
+ ...                                              
+l. ...\scontents_gput:nn { sc!internal } { x }
+The sequence 'sc!internal' is used internally by '\mergesc'. The content will not be stored.
+! Package scontents Error: Empty sequence name for storing content on line ....
+For immediate help type H <return>.
+ ...                                              
+l. ...\scontents_gput:nn { ~ } { x }
+The keys 'store-env', 'store-cmd' and 'store-all' need a non-empty sequence name. The content will not be stored.
+count put=4
+============================================================
+=== F. getstored de un contenido de scontents_gput ===
+============================================================
+TEST 10: [10] getstored
+============================================================
+> \box...=
+\vbox(7.05+2.06)x250.0, direction TLT
+.\hbox(7.05+2.06)x250.0, glue set 120.34001fil, direction TLT
+..\localpar
+...\localinterlinepenalty=0
+...\localbrokenpenalty=0
+...\localleftbox=null
+...\localrightbox=null
+..\hbox(0.0+0.0)x0.0, direction TLT
+..\TU/lmr/m/n/10 P
+..\TU/lmr/m/n/10 r
+..\TU/lmr/m/n/10 i
+..\TU/lmr/m/n/10 m
+..\TU/lmr/m/n/10 e
+..\TU/lmr/m/n/10 r
+..\TU/lmr/m/n/10 a
+..\glue(\spaceskip) 3.33 plus 1.665 minus 1.11
+..\TU/lmr/m/n/10 l
+..\TU/lmr/m/n/10 i
+..\TU/lmr/m/n/10 n
+..\TU/lmr/m/n/10 e
+..\TU/lmr/m/n/10 a
+..\TU/lmr/m/n/10 .
+..\glue(\spaceskip) 4.44 plus 4.99498 minus 0.37
+..\TU/lmr/m/n/10 S
+..\TU/lmr/m/n/10 e
+..\discretionary (penalty 50)
+...< \TU/lmr/m/n/10 -
+..\TU/lmr/m/n/10 g
+..\TU/lmr/m/n/10 u
+..\TU/lmr/m/n/10 n
+..\TU/lmr/m/n/10 d
+..\TU/lmr/m/n/10 a
+..\glue(\spaceskip) 3.33 plus 1.665 minus 1.11
+..\TU/lmr/m/n/10 l
+..\TU/lmr/m/n/10 i
+..\TU/lmr/m/n/10 n
+..\TU/lmr/m/n/10 e
+..\TU/lmr/m/n/10 a
+..\TU/lmr/m/n/10 .
+..\penalty 10000
+..\glue(\parfillskip) 0.0 plus 1.0fil
+..\glue(\rightskip) 0.0
+! OK.
+l. ...\showbox0
+============================================================
 (test-006.aux)
