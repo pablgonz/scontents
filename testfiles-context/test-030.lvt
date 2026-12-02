@@ -10,13 +10,13 @@
 % \stopscontents, \Scontents, \Scontents*, \getstored, \foreachsc,
 % \typestored y el entorno verbatimsc de ConTeXt (\definetyping),
 % \meaningsc, \mergesc, \newenvsc, \setupsc, \countsc, \cleanseqsc, la
-% escritura de archivos, la clave expand, \scontents_gput:nn y algunos
-% mensajes. Es el mismo test que test-020 (plain TeX), salvo dos cosas:
-% ConTeXt detiene la compilacion en el primer error, y \showbox cuenta
-% como error ("! OK"), por eso aqui las cajas escriben sus medidas y su
-% texto en el log y la seccion de mensajes solo tiene los avisos
-% (warnings); los errores estan en test-020 y test-100. Las lineas de la
-% secuencia tab llevan caracteres TAB reales.
+% escritura de archivos, la clave expand, \scontents_gput:nn, las llaves
+% propias de un entorno y algunos mensajes. Es el mismo test que test-020
+% (plain TeX), salvo dos cosas: ConTeXt detiene la compilacion en el
+% primer error, y \showbox cuenta como error ("! OK"), por eso aqui las
+% cajas escriben sus medidas y su texto en el log y la seccion de mensajes
+% solo tiene los avisos (warnings); los errores estan en test-020 y
+% test-100. Las lineas de la secuencia tab llevan caracteres TAB reales.
 %
 % Hecho con cariño por Pablo González L.
 \input regression-test.tex
@@ -396,6 +396,25 @@ Linea dos.
 \BOXSTART
 \getstored[-1]{put}
 \BOXEND
+\ENDTEST
+
+% 23. Llaves propias y codigo despues de guardar en un entorno de
+% \newenvsc (GitHub issue #13), definidos fuera del grupo de la prueba.
+\ExplSyntaxOn
+\tl_new:N \l_test_label_tl
+\scontents_keys_define:nn { labelenv }
+  { label .tl_set:N = \l_test_label_tl }
+\newenvsc { labelenv } [ store-env = labelenv ]
+\scontents_set_store_hook:nn { labelenv }
+  { \TYPE { hook:~seq=#1~index=#2~label=\l_test_label_tl } }
+\ExplSyntaxOff
+\BEGINTEST{[23] llaves propias y codigo}
+\startlabelenv[label=uno]
+Uno
+\stoplabelenv
+\startlabelenv[store-env=otra, label=dos]
+Dos
+\stoplabelenv
 \ENDTEST
 
 \END

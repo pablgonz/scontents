@@ -1,0 +1,109 @@
+% test-012.lvt -- llaves y codigo propios de un entorno de \newenvsc
+%
+% Pablo González L. <pablgonz@yahoo.com>
+%
+% Regresion:  l3build save test-012
+%             l3build check test-012
+%
+% Test de regresion de las llaves propias de un entorno creado con
+% \newenvsc (GitHub issue #13), definidos fuera de los grupos de las
+% pruebas: [1] \scontents_keys_define:nn define llaves en la familia
+% scontents / env / <nombre> y rechaza las llaves de scontents y unknown;
+% [2] el entorno acepta sus llaves y las de scontents y
+% \scontents_set_store_hook:nn recibe el nombre de la secuencia y el
+% indice despues de guardar, dentro del entorno; [3] las llaves de un
+% entorno no se aceptan en otro y una llave desconocida da el error de
+% siempre; [4] una nueva llamada reemplaza el codigo y no se ejecuta si no
+% se guarda.
+%
+% Hecho con cariño por Pablo González L.
+\input{regression-test}
+
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { all }
+\ExplSyntaxOff
+\usepackage{scontents}
+\begin{document}
+
+\START
+
+\ExplSyntaxOn
+\tl_new:N \l_test_label_tl
+\bool_new:N \l_test_flag_bool
+\prop_new:N \g_test_labels_prop
+\ExplSyntaxOff
+
+\TYPE{=== A. Definir llaves ===}
+
+\BEGINTEST{[1] scontents_keys_define}
+\ExplSyntaxOn
+\scontents_keys_define:nn { myenv }
+  {
+    store-env .code:n = { \TYPE { no~debe~definirse } } ,
+    unknown   .code:n = { \TYPE { no~debe~definirse } } ,
+  }
+\ExplSyntaxOff
+\ENDTEST
+
+\ExplSyntaxOn
+\scontents_keys_define:nn { myenv }
+  {
+    label .tl_set:N         = \l_test_label_tl ,
+    label .value_required:n = true ,
+    flag  .bool_set:N       = \l_test_flag_bool ,
+    flag  .default:n        = true ,
+  }
+\newenvsc { myenv } [ store-env = myenv ]
+\scontents_set_store_hook:nn { myenv }
+  {
+    \TYPE
+      {
+        hook:~seq=#1~index=#2~label=\l_test_label_tl \c_space_tl
+        flag=\bool_to_str:N \l_test_flag_bool
+      }
+    \tl_if_empty:NF \l_test_label_tl
+      { \prop_gput:NVn \g_test_labels_prop \l_test_label_tl { #1 , #2 } }
+  }
+\ExplSyntaxOff
+
+\TYPE{=== B. Uso ===}
+
+\BEGINTEST{[2] llaves propias, llaves de scontents y codigo}
+\begin{myenv}[label=uno, flag]
+Uno
+\end{myenv}
+\begin{myenv}[store-env=otra, label=dos]
+Dos
+\end{myenv}
+\begin{myenv}
+Tres
+\end{myenv}
+\ExplSyntaxOn
+\TYPE { etiquetas:~\prop_to_keyval:N \g_test_labels_prop }
+\TYPE { count~myenv=\scontents_count:n { myenv } }
+\ExplSyntaxOff
+\ENDTEST
+
+\BEGINTEST{[3] llaves de otro entorno y llave desconocida}
+\begin{scontents}[label=uno]
+x
+\end{scontents}
+\begin{myenv}[nokey]
+y
+\end{myenv}
+\ENDTEST
+
+\BEGINTEST{[4] reemplazar el codigo y contenido no guardado}
+\ExplSyntaxOn
+\scontents_set_store_hook:nn { myenv } { \TYPE { nuevo~codigo:~#1~#2 } }
+\ExplSyntaxOff
+\begin{myenv}
+Cuatro
+\end{myenv}
+\begin{myenv}[store-env={}]
+no se guarda
+\end{myenv}
+\ENDTEST
+
+\end{document}

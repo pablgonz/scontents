@@ -512,7 +512,7 @@
                     endverbatim, endscontents, startscontents, stopscontents, scontents.tex,%
                     startverbatimsc, stopverbatimsc, myenvstore, myenv, endmyenv, startmyenv,%
                     stopmyenv, scontents_if_exist, scontents_if_exist_p, scontents_count,%
-                    scontents_gput,%
+                    scontents_gput, scontents_keys_define, scontents_set_store_hook,%
                     scontents_get, scontents_map_inline},%
 % Reserved words 8 (keyname) KEYS
     keywordstyle  = [8]{\color{keyname}},%
@@ -554,6 +554,7 @@
                     mergesc-missing-key,%
                     not-writing, overwrite-file, positive-integer, remember-latex-only,%
                     remember-rerun, remember-undefined, rescanning-text, reserved-store-name,%
+                    reserved-env-key,%
                     undefined-storage, verbatimsc-undefined, writing-file},%
 % literate
     literate      =*{\{}{{{\color{brace}{\char`\{}}}}{1}
@@ -1820,6 +1821,65 @@ This text is in the outer environment (after nested).
 % \fi
 % \end{function}
 %
+% Each environment created with |\newenvsc|, also the base environment
+% \myenv*[no-index]{scontents}, reads its \mymeta{keys} in its own family
+% \texttt{scontents\,/\,env\,/\,}\meta{env name}, which inherits all the
+% \mymeta{keys} of the package. A package built on top of
+% \mypkg*[no-index]{scontents} can add \mymeta{keys} to its own
+% environments, which are not accepted by the other environments, and run
+% code after each \mymeta{stored content} with the following functions.
+%
+% \begin{function}{\scontents_keys_define:nn}
+%   \begin{syntax}
+%     \myhlc|\scontents_keys_define:nn| \mymarg{env name} \mymarg{keyval list}
+%   \end{syntax}
+% Defines the \mymeta{keys} in \mymarg{keyval list}, with the syntax of
+% \myhlc|\keys_define:nn|, for the environment \mymarg{env name}. A
+% \mymeta{key} of \mypkg*[no-index]{scontents} or the \mymeta{key}
+% |unknown| can not be defined, an \enquote{error} is returned and the item
+% is ignored. It can be used before or after |\newenvsc|. Do not use
+% \myhlc|\keys_define:nn| directly in the family of the environment, since
+% it can hide the \mymeta{keys} of \mypkg*[no-index]{scontents}.
+% \end{function}
+%
+% \begin{function}{\scontents_set_store_hook:nn}
+%   \begin{syntax}
+%     \myhlc|\scontents_set_store_hook:nn| \mymarg{env name} \mymarg{code}
+%   \end{syntax}
+% Sets, globally, the \mymarg{code} executed at the end of the environment
+% \mymarg{env name} after its content is stored, inside the environment, so
+% the \mymeta{keys} of the environment keep their values. In the
+% \mymarg{code}, `|#1|' is the name of the \emph{sequence} and `|#2|' is
+% the \mymeta{index} of the new \mymeta{stored content}. The \mymarg{code}
+% is not executed if the content was not stored. A new call replaces the
+% previous \mymarg{code}. For example, this saves the \mymeta{key} |label|
+% of the environment |myenv| with the \emph{sequence} and the
+% \mymeta{index} of each \mymeta{stored content}:
+% \iffalse
+%<*example>
+% \fi
+\begin{examplecode}[frame=single]
+\ExplSyntaxOn
+\tl_new:N \l_my_label_tl
+\prop_new:N \g_my_labels_prop
+\scontents_keys_define:nn { myenv }
+  { label .tl_set:N = \l_my_label_tl }
+\newenvsc { myenv } [ store-env = myenv ]
+\scontents_set_store_hook:nn { myenv }
+  {
+    \tl_if_empty:NF \l_my_label_tl
+      { \prop_gput:NVn \g_my_labels_prop \l_my_label_tl { #1 , #2 } }
+  }
+\ExplSyntaxOff
+\begin{myenv}[label=first]
+...
+\end{myenv}
+\end{examplecode}
+% \iffalse
+%</example>
+% \fi
+% \end{function}
+%
 % \section[The \textnormal{\texttt{scontents}} package in action]{The \mypkg*[no-index]{scontents} package in action}
 %
 % Remember the abstract on the first page? This is it:
@@ -2099,6 +2159,7 @@ $ pdfdetach -saveall scontents.pdf
 %        \item Fix \mykey{force-eol} and avoid the overload warning when opening files in \hologo{ConTeXt} LMTX.
 %        \item Use variants instead of \myhlc|\exp_args| in the code.
 %        \item New function \myhlc|\scontents_gput:nn| to store a content from the code (GitHub issue \#14).
+%        \item Each environment created with |\newenvsc| reads its options in its own family of \mymeta{keys}, new functions \myhlc|\scontents_keys_define:nn| and \myhlc|\scontents_set_store_hook:nn| (GitHub issue \#13).
 %    \end{itemize}
 % \item [v2.9 (ctan), 2026-11-24]
 %    \begin{itemize}
@@ -2811,6 +2872,8 @@ $ pdfdetach -saveall scontents.pdf
 %     \prop_gput:cen,
 %     \prop_gput:ceV,
 %     \prop_get:ceN,
+%     \keys_set:eV,
+%     \keys_define:eV,
 %     \prop_item:ce,
 %     \@@_retokenize:V,
 %     \@@_retokenize:e,
@@ -2823,6 +2886,8 @@ $ pdfdetach -saveall scontents.pdf
 \cs_generate_variant:Nn \str_remove_all:Nn { NV }
 \cs_generate_variant:Nn \prop_gput:Nnn { cen, ceV }
 \cs_generate_variant:Nn \prop_get:NnN { ceN }
+\cs_generate_variant:Nn \keys_set:nn { eV }
+\cs_generate_variant:Nn \keys_define:nn { eV }
 \cs_generate_variant:Nn \prop_item:Nn { ce }
 \cs_generate_variant:Nn \@@_retokenize:n { V, e }
 %    \end{macrocode}
@@ -2956,7 +3021,8 @@ $ pdfdetach -saveall scontents.pdf
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[int]{positive-integer, empty-store-name, reserved-store-name}
+% \begin{macro}[int]
+%   {positive-integer, empty-store-name, reserved-store-name, reserved-env-key}
 %   The \enquote{error} |positive-integer| is raised when the keys
 %   \mykey{width-tab}, \mykey{start}, \mykey{step} or \mykey{stop} receive
 %   a value that is not a \mymeta{positive integer}
@@ -2964,7 +3030,9 @@ $ pdfdetach -saveall scontents.pdf
 %   |empty-store-name| is raised when the name of the \emph{sequence} is
 %   blank (\S\ref{fun:sequences}). The \enquote{error}
 %   |reserved-store-name| is raised when \myhlc|\scontents_gput:nn|
-%   receives the name |sc!internal| (\S\ref{fun:api}).
+%   receives the name |sc!internal| and the \enquote{error}
+%   |reserved-env-key| when \myhlc|\scontents_keys_define:nn| receives a
+%   \mymeta{key} of \mypkg*[no-index]{scontents} (\S\ref{fun:api}).
 %    \begin{macrocode}
 \msg_new:nnnn { scontents } { positive-integer }
   { The~key~'#1'~needs~a~positive~integer,~'#2'~given~\msg_line_context:. }
@@ -2974,6 +3042,12 @@ $ pdfdetach -saveall scontents.pdf
   {
     The~keys~'store-env',~'store-cmd'~and~'store-all'~need~a~non-empty~
     sequence~name.~The~content~will~not~be~stored.
+  }
+\msg_new:nnnn { scontents } { reserved-env-key }
+  { The~key~'#2'~cannot~be~defined~for~'#1'~\msg_line_context:. }
+  {
+    The~key~'#2'~is~used~by~scontents.~Use~another~name~for~the~key~
+    of~the~environment~'#1'.~The~key~will~not~be~defined.
   }
 \msg_new:nnnn { scontents } { reserved-store-name }
   { The~sequence~name~'#1'~is~reserved~\msg_line_context:. }
@@ -4227,13 +4301,16 @@ $ pdfdetach -saveall scontents.pdf
 %    \end{macrocode}
 %   The function \myhlc|\@@_grab_opt_arg:n| is called where `\myhlc|^^M|' is
 %   active, so \myhlc|\@@_normalise_line_ends:N| replaces the active
-%   `\myhlc|^^M|' characters by spaces before setting the \mymeta{keys}.
+%   `\myhlc|^^M|' characters by spaces before setting the \mymeta{keys} in
+%   the family of the environment, \texttt{scontents\,/\,env\,/}%
+%   \myhlc|\l_@@_env_name_tl|.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_grab_opt_arg:n #1
   {
     \tl_set:Nn \l_@@_environment_keys_tl {#1}
     \@@_normalise_line_ends:N \l_@@_environment_keys_tl
-    \keys_set:nV { scontents / scontents } \l_@@_environment_keys_tl
+    \keys_set:eV { scontents / env / \l_@@_env_name_tl }
+      \l_@@_environment_keys_tl
     \@@_start_body:
   }
 %    \end{macrocode}
@@ -4834,14 +4911,22 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_setting_env:nn, \@@_define_env:nnn, \@@_define_env:ooo}
 %   The function \myhlc|\@@_setting_env:nn| receives the \emph{name} of
 %   the environment in `|#1|' and the \mymeta{initial keys} in `|#2|'. It
+%   defines the family of \mymeta{keys} \texttt{scontents\,/\,env\,/\,\#1},
+%   which inherits the \mymeta{keys} of \texttt{scontents\,/\,scontents}
+%   and has its own \texttt{unknown} handler (\S\ref{sec:api}). It
 %   creates the functions \cs[no-index]{@@_\#1_begin:} and
 %   \cs[no-index]{@@_\#1_end:}, which set \myhlc|\l_@@_env_name_tl| and
 %   the \mymeta{initial keys} and call \myhlc|\@@_generic_begin:| and
-%   \myhlc|\@@_generic_end:|, and passes them to
+%   \myhlc|\@@_generic_end:|, the last one followed by
+%   \myhlc|\@@_run_store_hook:n|, and passes them to
 %   \myhlc|\@@_define_env:nnn|.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_setting_env:nn #1 #2
   {
+    \keys_define:nn { scontents / env }
+      { #1 .inherit:n = scontents / scontents }
+    \keys_define:nn { scontents / env / #1 }
+      { unknown .code:n = { \@@_unknown_keys_env:n {##1} } }
     \cs_new_protected:cpn { @@_#1_begin: }
       {
         \tl_set:Nn \l_@@_env_name_tl {#1}
@@ -4851,7 +4936,10 @@ $ pdfdetach -saveall scontents.pdf
         \@@_generic_begin:
       }
     \cs_new_protected:cpn { @@_#1_end: }
-      { \@@_generic_end: }
+      {
+        \@@_generic_end:
+        \@@_run_store_hook:n {#1}
+      }
     \@@_define_env:ooo
       { \tl_to_str:n {#1} }
       { \cs:w @@_#1_begin: \cs_end: }
@@ -6550,6 +6638,110 @@ $ pdfdetach -saveall scontents.pdf
       }
   }
 \cs_generate_variant:Nn \scontents_gput:nn { nV, ne }
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\scontents_keys_define:nn}
+% \begin{macro}[int]
+%   {
+%     \@@_keys_check:nn,
+%     \@@_keys_check:nnn,
+%     \@@_keys_check_name:w,
+%     \@@_keys_if_free:nT,
+%     \l_@@_keys_define_tl,
+%     \l_@@_keys_name_tl,
+%   }
+%   The function \myhlc|\scontents_keys_define:nn| reads the
+%   \mymarg{keyval list} passed in `|#2|' with \myhlc|\keyval_parse:nnn|.
+%   For each item, \myhlc|\@@_keys_check:nn| (without a value) or
+%   \myhlc|\@@_keys_check:nnn| (with a value) takes the name of the
+%   \mymeta{key}, the text before its property, with
+%   \myhlc|\@@_keys_check_name:w|. If the name is |unknown| or a
+%   \mymeta{key} of \texttt{scontents\,/\,scontents}, the
+%   \enquote{error} |reserved-env-key| is raised and the item is dropped,
+%   otherwise it is added to \myhlc|\l_@@_keys_define_tl|, which is then
+%   passed to \myhlc|\keys_define:nn| for the family
+%   \texttt{scontents\,/\,env\,/\,\#1}.
+%    \begin{macrocode}
+\tl_new:N \l_@@_keys_define_tl
+\tl_new:N \l_@@_keys_name_tl
+\cs_new_protected:Npn \scontents_keys_define:nn #1 #2
+  {
+    \tl_clear:N \l_@@_keys_define_tl
+    \keyval_parse:nnn
+      { \@@_keys_check:nn {#1} }
+      { \@@_keys_check:nnn {#1} }
+      {#2}
+    \keys_define:eV { scontents / env / #1 } \l_@@_keys_define_tl
+  }
+\cs_new_protected:Npn \@@_keys_check:nn #1 #2
+  {
+    \@@_keys_check_name:w #2 . \q_@@_stop
+    \@@_keys_if_free:nT {#1}
+      { \tl_put_right:Nn \l_@@_keys_define_tl { {#2} , } }
+  }
+\cs_new_protected:Npn \@@_keys_check:nnn #1 #2 #3
+  {
+    \@@_keys_check_name:w #2 . \q_@@_stop
+    \@@_keys_if_free:nT {#1}
+      { \tl_put_right:Nn \l_@@_keys_define_tl { {#2} = {#3} , } }
+  }
+\cs_new_protected:Npn \@@_keys_check_name:w #1 . #2 \q_@@_stop
+  { \tl_set:Ne \l_@@_keys_name_tl { \tl_trim_spaces:n {#1} } }
+%    \end{macrocode}
+%   The function \myhlc|\@@_keys_if_free:nT| raises the
+%   \enquote{error} for a reserved name and runs `|#2|' otherwise.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_keys_if_free:nT #1 #2
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:Vn \l_@@_keys_name_tl { unknown } }
+      { \keys_if_exist_p:nV { scontents / scontents } \l_@@_keys_name_tl }
+      {
+        \msg_error:nnnV { scontents } { reserved-env-key }
+          {#1} \l_@@_keys_name_tl
+      }
+      {#2}
+  }
+\prg_generate_conditional_variant:Nnn \keys_if_exist:nn { nV } { p }
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\scontents_set_store_hook:nn}
+% \begin{macro}[int]{\@@_run_store_hook:n}
+%   The function \myhlc|\scontents_set_store_hook:nn| defines, globally,
+%   the function \cs[no-index]{@@_store_hook_\#1:nn} with the
+%   \mymarg{code} passed in `|#2|'. The function
+%   \myhlc|\@@_run_store_hook:n|, called at the end of each environment
+%   created with |\newenvsc|, calls it if it exists, the content was
+%   stored and the name of the \emph{sequence} is not blank, with this
+%   name and the number of \mymeta{stored contents} of the current
+%   compilation, that is, the \mymeta{index} of the last one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \scontents_set_store_hook:nn #1 #2
+  { \cs_gset_protected:cpn { @@_store_hook_#1:nn } ##1 ##2 {#2} }
+\cs_new_protected:Npn \@@_run_store_hook:n #1
+  {
+    \cs_if_exist:cT { @@_store_hook_#1:nn }
+      {
+        \bool_lazy_and:nnT
+          { \l_@@_storing_bool }
+          { ! \tl_if_blank_p:V \l_@@_name_seq_env_tl }
+          {
+            \use:e
+              {
+                \exp_not:c { @@_store_hook_#1:nn }
+                  { \exp_not:V \l_@@_name_seq_env_tl }
+                  {
+                    \@@_store_count:n
+                      { name_ \l_@@_name_seq_env_tl }
+                  }
+              }
+          }
+      }
+  }
 %</core>
 %    \end{macrocode}
 % \end{macro}
