@@ -12,7 +12,11 @@
 % con \tl_show:N y \tl_show:n: sin la marca del ultimo fin de linea, el
 % del entorno y el de \Scontents* como cadenas y el de \Scontents con sus
 % tokens. Los errores de secuencia que no existe e indice fuera de rango
-% estan al final.
+% estan al final. La seccion E prueba \scontents_gput:nn (GitHub issue
+% #14): el contenido guardado desde el codigo tiene los mismos tokens que
+% el del entorno, aumenta \scontents_count:n, se usa con \getstored,
+% respeta force-eol, guarda un contenido vacio sin mensaje y da error con
+% un nombre vacio o reservado.
 %
 % Hecho con cariño por Pablo González L.
 \input{regression-test}
@@ -90,6 +94,47 @@ Segunda linea.
 \scontents_get:nnN { api } { 0 } \l_test_tl
 \ENDTEST
 
+
+\TYPE{===~E.~scontents_gput~===}
+
+\BEGINTEST{[7]~mismos~tokens~que~el~entorno}
+\scontents_get:nnN { api } { 1 } \l_test_tl
+\scontents_gput:ne { put } { \tl_to_str:N \l_test_tl }
+\scontents_get:nnN { put } { -1 } \l_tmpa_tl
+\TYPE{iguales:~\tl_if_eq:NNTF \l_test_tl \l_tmpa_tl { si } { no }}
+\TYPE{count~put=\scontents_count:n { put }}
+\tl_show:N \l_tmpa_tl
+\ENDTEST
+
+\BEGINTEST{[8]~variantes,~vacio~y~force-eol}
+\tl_set:Nn \l_test_tl { Con~V }
+\scontents_gput:nV { put } \l_test_tl
+\scontents_gput:nn { put } { }
+\TYPE{count~put=\scontents_count:n { put }}
+\scontents_get:nnN { put } { 2 } \l_tmpa_tl
+\tl_show:N \l_tmpa_tl
+\scontents_get:nnN { put } { 3 } \l_tmpa_tl
+\tl_show:N \l_tmpa_tl
+\tl_show:e { \prop_item:Nn \g__scontents_name_put_prop { 3 } }
+\setupsc { force-eol = true }
+\scontents_gput:nn { put } { Sin~marca }
+\setupsc { force-eol = false }
+\tl_show:e { \prop_item:Nn \g__scontents_name_put_prop { 4 } }
+\ENDTEST
+
+\BEGINTEST{[9]~errores~de~nombre}
+\scontents_gput:nn { sc!internal } { x }
+\scontents_gput:nn { ~ } { x }
+\TYPE{count~put=\scontents_count:n { put }}
+\ENDTEST
+
 \ExplSyntaxOff
+
+\TYPE{=== F. getstored de un contenido de scontents_gput ===}
+
+\BEGINTEST{[10] getstored}
+\setbox0=\vbox{\hsize=250pt \parindent=0pt \getstored[1]{put}\par}
+\showbox0
+\ENDTEST
 
 \end{document}

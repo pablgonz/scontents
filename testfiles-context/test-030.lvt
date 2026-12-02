@@ -10,13 +10,13 @@
 % \stopscontents, \Scontents, \Scontents*, \getstored, \foreachsc,
 % \typestored y el entorno verbatimsc de ConTeXt (\definetyping),
 % \meaningsc, \mergesc, \newenvsc, \setupsc, \countsc, \cleanseqsc, la
-% escritura de archivos, la clave expand y algunos mensajes. Es el mismo
-% test que test-020 (plain TeX), salvo dos cosas: ConTeXt detiene la
-% compilacion en el primer error, y \showbox cuenta como error ("! OK"),
-% por eso aqui las cajas escriben sus medidas y su texto en el log y la
-% seccion de mensajes solo tiene los avisos (warnings); los errores estan
-% en test-020 y test-100. Las lineas de la secuencia tab llevan caracteres
-% TAB reales.
+% escritura de archivos, la clave expand, \scontents_gput:nn y algunos
+% mensajes. Es el mismo test que test-020 (plain TeX), salvo dos cosas:
+% ConTeXt detiene la compilacion en el primer error, y \showbox cuenta
+% como error ("! OK"), por eso aqui las cajas escriben sus medidas y su
+% texto en el log y la seccion de mensajes solo tiene los avisos
+% (warnings); los errores estan en test-020 y test-100. Las lineas de la
+% secuencia tab llevan caracteres TAB reales.
 %
 % Hecho con cariño por Pablo González L.
 \input regression-test.tex
@@ -375,6 +375,26 @@ segunda   linea con # y #1
 \ExplSyntaxOff
 \BOXSTART
 \getstored{exp}
+\BOXEND
+\ENDTEST
+
+% 22. Contenido guardado desde el codigo con \scontents_gput:nn (GitHub
+% issue #14): mismos tokens que el entorno y uso con \getstored.
+\BEGINTEST{[22] scontents_gput}
+\startscontents[store-env=put]
+Linea uno con $x^2$ y 50\%.
+Linea dos.
+\stopscontents
+\ExplSyntaxOn
+\scontents_get:nnN { put } { 1 } \l_tmpa_tl
+\scontents_gput:ne { put } { \tl_to_str:N \l_tmpa_tl }
+\scontents_get:nnN { put } { -1 } \l_tmpb_tl
+\TYPE { iguales:~\tl_if_eq:NNTF \l_tmpa_tl \l_tmpb_tl { si } { no } }
+\TYPE { count~put=\scontents_count:n { put } }
+\TYPE { |\tl_to_str:N \l_tmpb_tl| }
+\ExplSyntaxOff
+\BOXSTART
+\getstored[-1]{put}
 \BOXEND
 \ENDTEST
 

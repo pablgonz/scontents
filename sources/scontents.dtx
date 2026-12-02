@@ -512,6 +512,7 @@
                     endverbatim, endscontents, startscontents, stopscontents, scontents.tex,%
                     startverbatimsc, stopverbatimsc, myenvstore, myenv, endmyenv, startmyenv,%
                     stopmyenv, scontents_if_exist, scontents_if_exist_p, scontents_count,%
+                    scontents_gput,%
                     scontents_get, scontents_map_inline},%
 % Reserved words 8 (keyname) KEYS
     keywordstyle  = [8]{\color{keyname}},%
@@ -552,7 +553,7 @@
                     env-key-value-unknown, expl-too-old, index-out-of-range,%
                     mergesc-missing-key,%
                     not-writing, overwrite-file, positive-integer, remember-latex-only,%
-                    remember-rerun, remember-undefined, rescanning-text,%
+                    remember-rerun, remember-undefined, rescanning-text, reserved-store-name,%
                     undefined-storage, verbatimsc-undefined, writing-file},%
 % literate
     literate      =*{\{}{{{\color{brace}{\char`\{}}}}{1}
@@ -1712,7 +1713,8 @@ This text is in the outer environment (after nested).
 % \mymeta{stored contents} can be read without printing them with the
 % following functions. They work in \hologo{LaTeX}, \hologo{plainTeX} and
 % \hologo{ConTeXt} and also read the \emph{sequences} set by the
-% \mykey{remember} key.
+% \mykey{remember} key. A \mymeta{stored content} can also be added to a
+% \emph{sequence} from the code with \myhlc|\scontents_gput:nn|.
 %
 % The \mymeta{stored contents} are given as they were stored, without the
 % mark that \mypkg*[no-index]{scontents} adds to hide the last end of line.
@@ -1758,6 +1760,38 @@ This text is in the outer environment (after nested).
 % from the end. If the \emph{sequence} does not exist or the
 % \mymarg{index} is out of range, the \mymeta{tl var} is empty and an
 % \enquote{error} is returned.
+% \end{function}
+%
+% \begin{function}{\scontents_gput:nn, \scontents_gput:nV, \scontents_gput:ne}
+%   \begin{syntax}
+%     \myhlc|\scontents_gput:nn| \mymarg{seq name} \mymarg{content}
+%   \end{syntax}
+% Adds the \mymarg{content} at the end of the \emph{sequence}
+% \mymarg{seq name}, globally, creating it if it does not exist, as one
+% environment \myenv*[no-index]{scontents} does: \myhlc|\scontents_count:n|
+% grows by one and the \mymarg{index} |-1| refers to it. The
+% \mymarg{content} is converted to a string and stored with the same
+% tokens as the content of the environment, the lines are separated by
+% \myhlc|^^J| and the mark that hides the last end of line is added unless
+% the key \mykey{force-eol} is true. An empty \mymarg{content} is stored
+% without a message and nothing is written in the \texttt{.log} file. If
+% \mymarg{seq name} is blank or is the name |sc!internal|, used by
+% |\mergesc|, an \enquote{error} is returned and nothing is stored. For
+% example, this adds a \mymeta{stored content} with two lines to the
+% \emph{sequence} |results|:
+% \iffalse
+%<*example>
+% \fi
+\begin{examplecode}[frame=single]
+\ExplSyntaxOn
+\scontents_gput:ne { results }
+  { \tl_to_str:n { one } \iow_char:N \^^J \tl_to_str:n { two } }
+\ExplSyntaxOff
+\getstored[-1]{results}
+\end{examplecode}
+% \iffalse
+%</example>
+% \fi
 % \end{function}
 %
 % \begin{function}{\scontents_map_inline:nn}
@@ -2064,6 +2098,7 @@ $ pdfdetach -saveall scontents.pdf
 %        \item |\foreachsc| and the \mykey{remember} key work in linear time.
 %        \item Fix \mykey{force-eol} and avoid the overload warning when opening files in \hologo{ConTeXt} LMTX.
 %        \item Use variants instead of \myhlc|\exp_args| in the code.
+%        \item New function \myhlc|\scontents_gput:nn| to store a content from the code (GitHub issue \#14).
 %    \end{itemize}
 % \item [v2.9 (ctan), 2026-11-24]
 %    \begin{itemize}
@@ -2921,13 +2956,15 @@ $ pdfdetach -saveall scontents.pdf
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[int]{positive-integer, empty-store-name}
+% \begin{macro}[int]{positive-integer, empty-store-name, reserved-store-name}
 %   The \enquote{error} |positive-integer| is raised when the keys
 %   \mykey{width-tab}, \mykey{start}, \mykey{step} or \mykey{stop} receive
 %   a value that is not a \mymeta{positive integer}
 %   (\S\ref{key:package},~\S\ref{key:foreachsc}) and the \enquote{error}
 %   |empty-store-name| is raised when the name of the \emph{sequence} is
-%   blank (\S\ref{fun:sequences}).
+%   blank (\S\ref{fun:sequences}). The \enquote{error}
+%   |reserved-store-name| is raised when \myhlc|\scontents_gput:nn|
+%   receives the name |sc!internal| (\S\ref{fun:api}).
 %    \begin{macrocode}
 \msg_new:nnnn { scontents } { positive-integer }
   { The~key~'#1'~needs~a~positive~integer,~'#2'~given~\msg_line_context:. }
@@ -2937,6 +2974,12 @@ $ pdfdetach -saveall scontents.pdf
   {
     The~keys~'store-env',~'store-cmd'~and~'store-all'~need~a~non-empty~
     sequence~name.~The~content~will~not~be~stored.
+  }
+\msg_new:nnnn { scontents } { reserved-store-name }
+  { The~sequence~name~'#1'~is~reserved~\msg_line_context:. }
+  {
+    The~sequence~'#1'~is~used~internally~by~'\iow_char:N\\mergesc'.~
+    The~content~will~not~be~stored.
   }
 %    \end{macrocode}
 % \end{macro}
@@ -3489,6 +3532,7 @@ $ pdfdetach -saveall scontents.pdf
 %     \@@_store_gput:nn,
 %     \@@_store_gput:eV,
 %     \@@_store_gput:ne,
+%     \@@_store_gput:nV,
 %     \@@_store_count:n,
 %     \@@_store_item:nn,
 %     \@@_store_item_aux:nn,
@@ -3531,7 +3575,7 @@ $ pdfdetach -saveall scontents.pdf
     \int_gincr:c { g_@@_#1_int }
     \prop_gput:cen { g_@@_#1_prop } { \int_use:c { g_@@_#1_int } } {#2}
   }
-\cs_generate_variant:Nn \@@_store_gput:nn { eV, ne }
+\cs_generate_variant:Nn \@@_store_gput:nn { eV, ne, nV }
 \cs_new:Npn \@@_store_count:n #1 { \int_use:c { g_@@_#1_int } }
 \cs_new:Npn \@@_store_item:nn #1 #2
   { \@@_store_item_aux:nf {#1} { \int_eval:n {#2} } }
@@ -6457,6 +6501,55 @@ $ pdfdetach -saveall scontents.pdf
       }
   }
 \cs_generate_variant:Nn \@@_map_inline:nn { ne }
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\scontents_gput:nn, \scontents_gput:nV, \scontents_gput:ne}
+% \begin{macro}[int]{\@@_gput_catcodes:, \g_@@_gput_tl}
+%   The function \myhlc|\scontents_gput:nn| raises the \enquote{errors}
+%   |empty-store-name| or |reserved-store-name| if the name passed in
+%   `|#1|' is blank or |sc!internal|. Otherwise it reads the content passed
+%   in `|#2|' again, as a string, with \myhlc|\tl_gset_rescan:Nnn| and the
+%   \emph{catcodes} set by \myhlc|\@@_gput_catcodes:|, the same that the
+%   environment uses (\S\ref{sec:api}). The |\endlinechar| is $-1$ in a
+%   group, so the text is read as one line and each `\myhlc|^^J|' is kept
+%   as a character, also inside |\ExplSyntaxOn|. Then it adds
+%   \myhlc|\c_@@_hidden_space_str| if the key \mykey{force-eol} is false
+%   and stores the result with \myhlc|\@@_store_gput:nn|.
+%    \begin{macrocode}
+\tl_new:N \g_@@_gput_tl
+\cs_new_protected:Nn \@@_gput_catcodes:
+  {
+    \seq_map_function:NN \l_char_special_seq \char_set_catcode_other:N
+    \int_step_function:nnnN { 128 } { 1 } { 255 } \char_set_catcode_letter:n
+    \char_set_catcode_other:n { 10 }
+    \@@_make_control_chars_active:
+  }
+\cs_new_protected:Npn \scontents_gput:nn #1 #2
+  {
+    \tl_if_blank:nTF {#1}
+      { \msg_error:nn { scontents } { empty-store-name } }
+      {
+        \str_if_eq:nnTF {#1} { sc!internal }
+          { \msg_error:nnn { scontents } { reserved-store-name } {#1} }
+          {
+            \group_begin:
+              \int_set:Nn \tex_endlinechar:D { -1 }
+              \tl_gset_rescan:Nnn \g_@@_gput_tl
+                { \@@_gput_catcodes: } {#2}
+            \group_end:
+            \bool_if:NF \l_@@_forced_eol_bool
+              {
+                \tl_gput_right:Ne \g_@@_gput_tl
+                  { \c_@@_hidden_space_str }
+              }
+            \@@_store_gput:nV { name_#1 } \g_@@_gput_tl
+            \tl_gclear:N \g_@@_gput_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \scontents_gput:nn { nV, ne }
 %</core>
 %    \end{macrocode}
 % \end{macro}
