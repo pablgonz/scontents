@@ -257,3 +257,11 @@ Linea dos.|
 box: 10.52782pt+ 2.45865ptx 250.0pt
 |Linea uno con 𝑥󰉒 y 50%. Linea dos.|
 ============================================================
+============================================================
+TEST 23: [23] llaves propias y codigo
+============================================================
+> \l__scontents_processed_body_lines_tl=Uno%^^Ascheol%.
+hook: seq=labelenv index=1 label=uno
+> \l__scontents_processed_body_lines_tl=Dos%^^Ascheol%.
+hook: seq=otra index=1 label=dos
+============================================================
