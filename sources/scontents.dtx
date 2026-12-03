@@ -1837,9 +1837,13 @@ This text is in the outer environment (after nested).
 % \myhlc|\keys_define:nn|, for the environment \mymarg{env name}. A
 % \mymeta{key} of \mypkg*[no-index]{scontents} or the \mymeta{key}
 % |unknown| can not be defined, an \enquote{error} is returned and the item
-% is ignored. It can be used before or after |\newenvsc|. Do not use
+% is ignored. It can be used before or after |\newenvsc| and the
+% \mymeta{keys} can also be given in the \mymeta{initial keys} of
+% |\newenvsc|. As with \myhlc|\keys_define:nn|, the \mymeta{keys} are
+% defined locally, so it must be used outside a group. Do not use
 % \myhlc|\keys_define:nn| directly in the family of the environment, since
-% it can hide the \mymeta{keys} of \mypkg*[no-index]{scontents}.
+% it can hide the \mymeta{keys} of \mypkg*[no-index]{scontents} and they
+% are not accepted in the \mymeta{initial keys}.
 % \end{function}
 %
 % \begin{function}{\scontents_set_store_hook:nn}
@@ -1850,8 +1854,9 @@ This text is in the outer environment (after nested).
 % \mymarg{env name} after its content is stored, inside the environment, so
 % the \mymeta{keys} of the environment keep their values. In the
 % \mymarg{code}, `|#1|' is the name of the \emph{sequence} and `|#2|' is
-% the \mymeta{index} of the new \mymeta{stored content}. The \mymarg{code}
-% is not executed if the content was not stored. A new call replaces the
+% the \mymeta{index} of the new \mymeta{stored content}, and the
+% \emph{catcodes} are those of the document. The \mymarg{code} is not
+% executed if the content was not stored. A new call replaces the
 % previous \mymarg{code}. For example, this saves the \mymeta{key} |label|
 % of the environment |myenv| with the \emph{sequence} and the
 % \mymeta{index} of each \mymeta{stored content}:
@@ -3230,7 +3235,7 @@ $ pdfdetach -saveall scontents.pdf
   }
 \msg_new:nnnn { scontents } { env-key-value-unknown }
   {
-    The~key~'#1=#2'~is~unknown~by~environment~
+    The~key~'#1'~with~value~'#2'~is~unknown~by~environment~
     '\l_@@_env_name_tl'~and~is~being~ignored.
   }
   {
@@ -3262,7 +3267,7 @@ $ pdfdetach -saveall scontents.pdf
   }
 \msg_new:nnnn { scontents } { cmd-key-value-unknown }
   {
-    The~key~'#1=#2'~is~unknown~by~command~
+    The~key~'#1'~with~value~'#2'~is~unknown~by~command~
     \c_backslash_str \l_@@_cmd_name_tl \c_space_tl
     and~is~being~ignored~\msg_line_context:.
   }
@@ -4908,6 +4913,81 @@ $ pdfdetach -saveall scontents.pdf
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[int]{\@@_restore_env_catcodes:}
+%   The function \myhlc|\@@_restore_env_catcodes:| gives back to `\texttt{TAB}',
+%   `\myhlc|^^M|', the \mymeta{space} and `\myhlc|%|' the \emph{catcodes}
+%   saved by \myhlc|\@@_save_catcodes:| at the beginning of the
+%   environment. It is used at the end of the environments, after the
+%   content is stored, so the rest of the code of the environment, and the
+%   code set by \myhlc|\scontents_set_store_hook:nn|, is read with the
+%   \emph{catcodes} of the document.
+%    \begin{macrocode}
+%<*core>
+\cs_new_protected:Nn \@@_restore_env_catcodes:
+  {
+    \char_set_catcode:nn { 9 } { \l_@@_tab_catcode_int }
+    \char_set_catcode:nn { 13 } { \l_@@_eol_catcode_int }
+    \char_set_catcode:nn { 32 } { \l_@@_space_catcode_int }
+    \char_set_catcode:nn { 37 } { \l_@@_percent_catcode_int }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]
+%   {
+%     \@@_initial_keys:nn,
+%     \@@_initial_keys_split:nn,
+%     \@@_initial_keys_split:nnn,
+%     \@@_initial_keys_add:nnn,
+%     \l_@@_initial_keys_tl,
+%     \l_@@_initial_own_keys_tl,
+%   }
+%   The function \myhlc|\@@_initial_keys:nn| sets the \mymeta{initial keys}
+%   passed in `|#2|' of the environment passed in `|#1|'. If the
+%   environment has no \mymeta{keys} of its own, defined with
+%   \myhlc|\scontents_keys_define:nn|, they are set in the family
+%   \texttt{scontents}, as in previous versions. Otherwise each item of the
+%   list is added, by \myhlc|\@@_initial_keys_split:nn| (without a value)
+%   or \myhlc|\@@_initial_keys_split:nnn| (with a value), to
+%   \myhlc|\l_@@_initial_own_keys_tl| if it is one of these \mymeta{keys},
+%   saved in \cs[no-index]{l_@@_env_\#1_keys_seq}, or to
+%   \myhlc|\l_@@_initial_keys_tl|, and the first list is set in the family
+%   of the environment after the second one is set in \texttt{scontents}.
+%    \begin{macrocode}
+\tl_new:N \l_@@_initial_keys_tl
+\tl_new:N \l_@@_initial_own_keys_tl
+\cs_new_protected:Npn \@@_initial_keys:nn #1 #2
+  {
+    \bool_lazy_and:nnTF
+      { \seq_if_exist_p:c { l_@@_env_#1_keys_seq } }
+      { ! \seq_if_empty_p:c { l_@@_env_#1_keys_seq } }
+      {
+        \tl_clear:N \l_@@_initial_keys_tl
+        \tl_clear:N \l_@@_initial_own_keys_tl
+        \keyval_parse:nnn
+          { \@@_initial_keys_split:nn {#1} }
+          { \@@_initial_keys_split:nnn {#1} }
+          {#2}
+        \keys_set:nV { scontents } \l_@@_initial_keys_tl
+        \keys_set:eV { scontents / env / #1 } \l_@@_initial_own_keys_tl
+      }
+      { \keys_set:nn { scontents } {#2} }
+  }
+\cs_new_protected:Npn \@@_initial_keys_split:nn #1 #2
+  { \@@_initial_keys_add:nnn {#1} {#2} { {#2} } }
+\cs_new_protected:Npn \@@_initial_keys_split:nnn #1 #2 #3
+  { \@@_initial_keys_add:nnn {#1} {#2} { {#2} = {#3} } }
+\cs_new_protected:Npn \@@_initial_keys_add:nnn #1 #2 #3
+  {
+    \tl_set:Nn \l_@@_keys_name_tl {#2}
+    \seq_if_in:cVTF { l_@@_env_#1_keys_seq } \l_@@_keys_name_tl
+      { \tl_put_right:Nn \l_@@_initial_own_keys_tl { #3 , } }
+      { \tl_put_right:Nn \l_@@_initial_keys_tl { #3 , } }
+  }
+%</core>
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{\@@_setting_env:nn, \@@_define_env:nnn, \@@_define_env:ooo}
 %   The function \myhlc|\@@_setting_env:nn| receives the \emph{name} of
 %   the environment in `|#1|' and the \mymeta{initial keys} in `|#2|'. It
@@ -4916,8 +4996,9 @@ $ pdfdetach -saveall scontents.pdf
 %   and has its own \texttt{unknown} handler (\S\ref{sec:api}). It
 %   creates the functions \cs[no-index]{@@_\#1_begin:} and
 %   \cs[no-index]{@@_\#1_end:}, which set \myhlc|\l_@@_env_name_tl| and
-%   the \mymeta{initial keys} and call \myhlc|\@@_generic_begin:| and
-%   \myhlc|\@@_generic_end:|, the last one followed by
+%   the \mymeta{initial keys}, with \myhlc|\@@_initial_keys:nn|, and call
+%   \myhlc|\@@_generic_begin:| and \myhlc|\@@_generic_end:|, the last one
+%   followed by \myhlc|\@@_restore_env_catcodes:| and
 %   \myhlc|\@@_run_store_hook:n|, and passes them to
 %   \myhlc|\@@_define_env:nnn|.
 %    \begin{macrocode}
@@ -4931,13 +5012,14 @@ $ pdfdetach -saveall scontents.pdf
       {
         \tl_set:Nn \l_@@_env_name_tl {#1}
         \tl_set:Nn \l_@@_cmd_name_tl { newenvsc }
-        \keys_set:nn { scontents } {#2}
+        \@@_initial_keys:nn {#1} {#2}
         \@@_setup_verb_processor:
         \@@_generic_begin:
       }
     \cs_new_protected:cpn { @@_#1_end: }
       {
         \@@_generic_end:
+        \@@_restore_env_catcodes:
         \@@_run_store_hook:n {#1}
       }
     \@@_define_env:ooo
@@ -6649,6 +6731,7 @@ $ pdfdetach -saveall scontents.pdf
 %     \@@_keys_check:nnn,
 %     \@@_keys_check_name:w,
 %     \@@_keys_if_free:nT,
+%     \@@_keys_save_name:n,
 %     \l_@@_keys_define_tl,
 %     \l_@@_keys_name_tl,
 %   }
@@ -6662,7 +6745,10 @@ $ pdfdetach -saveall scontents.pdf
 %   \enquote{error} |reserved-env-key| is raised and the item is dropped,
 %   otherwise it is added to \myhlc|\l_@@_keys_define_tl|, which is then
 %   passed to \myhlc|\keys_define:nn| for the family
-%   \texttt{scontents\,/\,env\,/\,\#1}.
+%   \texttt{scontents\,/\,env\,/\,\#1}, and its name is saved by
+%   \myhlc|\@@_keys_save_name:n| in \cs[no-index]{l_@@_env_\#1_keys_seq},
+%   which \myhlc|\@@_initial_keys:nn| uses for the \mymeta{initial keys}
+%   of |\newenvsc|.
 %    \begin{macrocode}
 \tl_new:N \l_@@_keys_define_tl
 \tl_new:N \l_@@_keys_name_tl
@@ -6679,13 +6765,29 @@ $ pdfdetach -saveall scontents.pdf
   {
     \@@_keys_check_name:w #2 . \q_@@_stop
     \@@_keys_if_free:nT {#1}
-      { \tl_put_right:Nn \l_@@_keys_define_tl { {#2} , } }
+      {
+        \@@_keys_save_name:n {#1}
+        \tl_put_right:Nn \l_@@_keys_define_tl { {#2} , }
+      }
   }
 \cs_new_protected:Npn \@@_keys_check:nnn #1 #2 #3
   {
     \@@_keys_check_name:w #2 . \q_@@_stop
     \@@_keys_if_free:nT {#1}
-      { \tl_put_right:Nn \l_@@_keys_define_tl { {#2} = {#3} , } }
+      {
+        \@@_keys_save_name:n {#1}
+        \tl_put_right:Nn \l_@@_keys_define_tl { {#2} = {#3} , }
+      }
+  }
+\cs_new_protected:Npn \@@_keys_save_name:n #1
+  {
+    \seq_if_exist:cF { l_@@_env_#1_keys_seq }
+      { \seq_new:c { l_@@_env_#1_keys_seq } }
+    \seq_if_in:cVF { l_@@_env_#1_keys_seq } \l_@@_keys_name_tl
+      {
+        \seq_put_right:cV { l_@@_env_#1_keys_seq }
+          \l_@@_keys_name_tl
+      }
   }
 \cs_new_protected:Npn \@@_keys_check_name:w #1 . #2 \q_@@_stop
   { \tl_set:Ne \l_@@_keys_name_tl { \tl_trim_spaces:n {#1} } }

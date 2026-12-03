@@ -14,7 +14,9 @@
 % indice despues de guardar, dentro del entorno; [3] las llaves de un
 % entorno no se aceptan en otro y una llave desconocida da el error de
 % siempre; [4] una nueva llamada reemplaza el codigo y no se ejecuta si no
-% se guarda.
+% se guarda; [5] el codigo se ejecuta con los catcodes del documento; [6]
+% las llaves propias en las llaves iniciales de \newenvsc y el mensaje de
+% una llave desconocida con valor.
 %
 % Hecho con cariño por Pablo González L.
 \input{regression-test}
@@ -104,6 +106,42 @@ Cuatro
 \begin{myenv}[store-env={}]
 no se guarda
 \end{myenv}
+\ENDTEST
+
+
+\TYPE{=== C. Catcodes y llaves iniciales ===}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \testcats
+  {
+    \TYPE
+      {
+        catcodes:~\char_value_catcode:n { 37 } /
+        \char_value_catcode:n { 32 } / \char_value_catcode:n { 9 } /
+        \char_value_catcode:n { 13 }
+      }
+  }
+\scontents_keys_define:nn { initenv }
+  { label .tl_set:N = \l_test_label_tl }
+\newenvsc { initenv } [ store-env = initenv , label = INIT ]
+\scontents_set_store_hook:nn { initenv }
+  { \TYPE { hook:~seq=#1~index=#2~label=\l_test_label_tl } \testcats }
+\newenvsc { badenv } [ store-env = initenv , nokey = 1 ]
+\ExplSyntaxOff
+
+\BEGINTEST{[5] catcodes en el codigo}
+\begin{initenv}
+Cinco
+\end{initenv}
+\ENDTEST
+
+\BEGINTEST{[6] llaves propias en las llaves iniciales}
+\begin{initenv}[label=OTRO]
+Seis
+\end{initenv}
+\begin{badenv}
+Siete
+\end{badenv}
 \ENDTEST
 
 \end{document}
