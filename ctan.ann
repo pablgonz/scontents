@@ -13,4 +13,11 @@ Changes in v3.0 2026-12-18:
 – New verb-env key; verbatimsc is defined at the beginning of the
   document and only if it does not exist.
 – \foreachsc and the remember key work in linear time.
-– Fix force-eol and avoid the overload warning in ConTeXt LMTX.
+– Fix force-eol.
+– New function \scontents_gput:nn to store a content from the code
+  (GitHub issue #14).
+– Each environment created with \newenvsc reads its options in its own
+  family of keys, new functions \scontents_keys_define:nn and
+  \scontents_set_store_hook:nn (GitHub issue #13).
+– The minimum required is LaTeX release 2026-11-01 and expl3 release
+  2026-11-26.
