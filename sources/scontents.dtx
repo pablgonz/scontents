@@ -828,7 +828,7 @@
 % \begin{important}*
 % Starting with version 2.3 the \mypkg*[no-index]{scontents} package is fully
 % compatible with \emph{tagged} \texttt{PDF}\cite{tagpdf} and will have \LaTeX{}
-% release 2026-11-01 (\TeX{} Live 2026) and update \mypkg{expl3} release as a minimum requirement.
+% release 2026-11-01 (\TeX{} Live 2026) and \mypkg{expl3} release 2026-11-26 as a minimum requirement.
 % \end{important}
 %
 % \thispagestyle{plain}
@@ -842,7 +842,7 @@
 % \enquote{maintained}.
 %
 % The package \mypkg*[no-index]{scontents} requires an updated version of \LaTeX{} to work
-% (minimum required to \LaTeX{} release 2026-11-01 and \mypkg{expl3} update).
+% (minimum required to \LaTeX{} release 2026-11-01 and \mypkg{expl3} release 2026-11-26).
 % This package can be used with |plain|, |context| (MkIV and LMTX), |xelatex|,
 % |lualatex|, |pdflatex| and the classical workflow |latex>dvips>ps2pdf|.
 %
@@ -1687,11 +1687,6 @@ This text is in the outer environment (after nested).
 % |\setuptyping[verbatimsc][...]|.
 % \end{function}
 %
-% \begin{important}*
-% At the moment, the \mypkg{fvextra}\cite{fvextra} and \mypkg{fancyvrb}\cite{fancyvrb}
-% packages partially support \emph{tagged} \texttt{PDF}.
-% \end{important}
-%
 % \section{Other commands provided}
 %
 % \subsection{The command \cs{countsc}}\label{subsec:countsc}
@@ -2172,6 +2167,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{description}[font=\small\sffamily,leftmargin=1.1\descrwidth,labelwidth=1.1\descrwidth,labelsep=0pt,itemindent=0pt,nosep,noitemsep]
 % \item [\fileversion{} (ctan), \filedate]
 %    \begin{itemize}
+%        \item Update minimum required of \mypkg{expl3} to 2026-11-26.
 %        \item The \mymeta{stored contents} are saved in \emph{linked} property lists of \mypkg{l3prop} instead of |seq| variables, storing and getting them by their \mymeta{index} takes the same time with few or many \mymeta{stored contents}.
 %        \item The body of the environments is read in one step.
 %        \item Spaces and \texttt{TAB} at the beginning and the end of the body of the environments are kept, as in |\Scontents*|, only a last line with spaces or \texttt{TAB} is removed.
@@ -2474,13 +2470,13 @@ $ pdfdetach -saveall scontents.pdf
 % \subsubsection{Checking \texttt{expl3} version}
 %
 % For \hologo{plainTeX}, \hologo{LaTeX} and \hologo{ConTeXt} we must check
-% the minimum requirement, in this case \myhlc|\tl_retokenize:n| which
-% was added in release 2025-07-08 of \mypkg{expl3} included in
-% \hologo{TeX} Live 2025. This release also has the \emph{linked}
+% the minimum requirement, in this case \myhlc|\prop_item:Nnn| which
+% was added in release 2026-11-26 of \mypkg{expl3}. This release also has
+% \myhlc|\tl_retokenize:n| (added in 2025) and the \emph{linked}
 % property lists (\myhlc|\prop_new_linked:N|, added in 2024) used to
 % store the \mymeta{stored contents}.
 %    \begin{macrocode}
-\cs_if_exist:NF \tl_retokenize:n
+\cs_if_exist:NF \prop_item:Nnn
   {
     \msg_new:nnn { scontents } { expl-too-old }
       {
