@@ -307,7 +307,7 @@
   {
     \__scontents_file_if_writable:nT {#1}
       {
-        \__scontents_iow_open:Nn \l__scontents_file_write_iow {#1}
+        \iow_open:Nn \l__scontents_file_write_iow {#1}
         \iow_now:Nn  \l__scontents_file_write_iow {#2}
         \iow_close:N \l__scontents_file_write_iow
       }
@@ -761,7 +761,7 @@
         \__scontents_file_if_writable:nTF {#1}
           {
             \bool_set_true:N \l__scontents_writable_bool
-            \__scontents_iow_open:Nn \l__scontents_file_write_iow {#1}
+            \iow_open:Nn \l__scontents_file_write_iow {#1}
           }
           { \bool_set_false:N \l__scontents_writable_bool }
         \tl_clear:N \l__scontents_save_every_body_lines_tl

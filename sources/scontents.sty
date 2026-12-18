@@ -34,7 +34,7 @@
 \ProvidesExplPackage
   {scontents} {\ScontentsFileDate} {\ScontentsFileVersion}
   {\ScontentsFileDescription}
-\cs_if_exist:NF \tl_retokenize:n
+\cs_if_exist:NF \prop_item:Nnn
   {
     \msg_new:nnn { scontents } { expl-too-old }
       {
@@ -112,7 +112,6 @@
       \exp_not:N \q__scontents_stop #3
   }
   { \tl_if_empty:nF {#2} { \tl_set:Nn #3 {#1} } }
-\cs_new_eq:NN \__scontents_iow_open:Nn \iow_open:Nn
 \tl_new:N \g__scontents_end_verbatimsc_tl
 \tl_gset_rescan:Nnn \g__scontents_end_verbatimsc_tl
   {
