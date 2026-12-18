@@ -486,18 +486,13 @@
                     setlength, pagestyle, definecolor, obeyedline, item, par, parindent,%
                     newtheorem, newenvironment, DefineVerbatimEnvironment, lstnewenvironment,%
                     newminted, VerbatimEnvironment, dospecials, char, jobname, setuptyping,%
-                    peek_charcode_ignore_spaces, cs_argument_spec, cs_parameter_spec,%
-                    regex_replace_all, tl_replace_all, tex_scantokens, tex_endinput,%
-                    file_input_stop, peek_charcode, cs_undefine, tl_rescan, int_to_roman,%
-                    tl_retokenize, int_step_tokens, keys_set, l_keys_key_str, tl_gset_rescan,%
-                    contextlmtxmode, texttt, textbackslash, textbf, emph,%
+                    contextlmtxmode, texttt, version, textbackslash, textbf, emph,%
                     enquote, hologo, mymeta, mypkg, LaTeX, leavevmode, scriptsize,%
                     ensuremath, rfloor, neq, matrix, node, rightarrowfill, VerbatimInput,%
-                    hypersetup, iow_log, text_uppercase, jobname.sct, jobname.tsc,%
+                    hypersetup, jobname.sct, jobname.tsc,%
                     jobname.txt, NSA, foo, bar, baz, endlinechar, newlinechar, everyeof,%
-                    protect, protected@edef, directlua, label, ref, lowercase, newwrite,%
-                    newcommand, renewcommand, textcolor, textnormal, myoarg, permanent,%
-                    pushoverloadmode, popoverloadmode},%
+                    protect, protected@edef, directlua, label, ref, lowercase,%
+                    newcommand, renewcommand, textcolor, textnormal, myoarg},%
 % Other words 5 (package name)
     keywordstyle  = [5]{\bfseries\color{pkgname}},%
     keywords      = [5]{listings, minted, fancyvrb, fvextra, tcolorbox, xcolor, tikz,%
@@ -532,11 +527,11 @@
                     description, tikzpicture, abstract, texcode, defexercise, forshort},%
 % Reserved words 10 (signature)
     keywordstyle  = [10]{\color{sigargs}},%
-    keywords      = [10]{NTF, N, x, e, n, nn, nnn, D, Nnn, nTF, nnN, TF},%
+    keywords      = [10]{NTF, N, x, e, n, nn, nnn, D, Nnn, nTF, nnN, TF, ne, NF, NVn, NeV},%
 % Other words 11 (programs)
     keywordstyle  = [11]{\color{support}},%
     keywords      = [11]{plain, context, xelatex, lualatex, pdflatex, latex, luatex, dvips,%
-                    ps2pdf, mktexlsr, latexmk, l3build},%
+                    ps2pdf, mktexlsr, latexmk, l3build, openout_any, scontents_retokenize},%
 % Reserved words 12 (plain TeX or internal)
     keywordstyle  = [12]{\color{danger}},%
     keywords      = [12]{let, @undefined, def, @bsphack, @esphack, @ifpackagelater,%
@@ -545,6 +540,20 @@
 % Other words 14 (units)
     keywordstyle  = [14]{\color{unit}},%
     keywords      = [14]{pt, em},%
+% Other words 15 (expl3 public functions)
+    keywordstyle  = [15]{\color{publicfun}},%
+    keywords      = [15]{peek_charcode_ignore_spaces, cs_argument_spec, cs_parameter_spec,%
+                    regex_replace_all, tl_replace_all, tex_scantokens, tex_endinput,%
+                    file_input_stop, peek_charcode, cs_undefine, tl_rescan, int_to_roman,%
+                    tl_retokenize, int_step_tokens, keys_set, tl_gset_rescan, iow_log,%
+                    text_uppercase, tl_to_str, iow_char, tl_new, prop_new, prop_gput,%
+                    tl_if_empty, keys_define},%
+% Other words 16 (expl3 public variables)
+    keywordstyle  = [16]{\color{publicvar}},%
+    keywords      = [16]{l_keys_key_str, l_my_label_tl, g_my_labels_prop},%
+% Other words 17 (expl3 key properties)
+    keywordstyle  = [17]{\color{keyfun}},%
+    keywords      = [17]{.tl_set},%
 % Reserved words 13 (message names)
     keywordstyle  = [13]{\color{red}},%
     keywords      = [13]{already-loaded, cmd-key-unknown, cmd-key-value-unknown,%
@@ -752,7 +761,7 @@
 % \begin{scontents}[store-env=abstract, print-env=true]
 % \begin{abstract}
 % This package allows to store \hologo{LaTeX} code, including \enquote{\emph{verbatim}},
-% in \mymeta{sequences} using the \mypkg{l3prop} module of \mypkg{expl3}. The \mymeta{stored
+% in \mymeta{sequential contents} using the \mypkg{l3prop} module of \mypkg{expl3}. The \mymeta{stored
 % content} can be used as many times as desired in the document, additionally you can write
 % to \mymeta{external files} or show it in \mymeta{verbatim style}.
 % \end{abstract}
@@ -763,23 +772,25 @@
 % \section{Description of the package}
 %
 % \begin{scontents}[store-env=description, print-env=true]
-% The \mypkg*[no-index]{scontents} package allows to \mymeta{store contents} in \mymeta{sequences}
+% The \mypkg*[no-index]{scontents} package allows to \mymeta{store contents} in \mymeta{sequential contents}
 % or \mymeta{external files}. In some ways it is similar to the \mypkg{filecontentsdef}
 % package, with the difference in which the \mymeta{content} is stored. The idea behind
 % this package is to get an approach to \hologo{ConTeXt}
-% \emph{\enquote{buffers}}: the \mymeta{stored contents} are saved sequentially
-% in a \emph{linked} property list, the \mymeta{sequence}, and each one can be
-% used by its \mymeta{index} as many times as desired.
+% \emph{\enquote{buffers}}: the \mymeta{stored contents} with the same name are
+% saved sequentially, one after another, in a \emph{linked} property list, the
+% \mymeta{sequential content}, and each one can be used by its \mymeta{index}
+% as many times as desired.
 % \end{scontents}
 %
 % \begin{important}*
 % Up to version 2.9 the \mymeta{stored contents} were saved in |seq| variables of the
-% \mypkg{l3seq} module, where storing a \mymeta{content} or getting it by its
-% \mymeta{index} takes longer as the \mymeta{sequence} grows. Since version 3.0 they are
-% saved sequentially in \emph{linked} property lists of the \mypkg{l3prop} module, where it
-% takes the same time with few or many \mymeta{stored contents}. The name
-% \mymeta{sequence} and the user interface did not change, so the documents written for
-% the previous versions work without changes.
+% \mypkg{l3seq} module, called \mymeta{sequences} in this manual, where storing a
+% \mymeta{content} or getting it by its \mymeta{index} takes longer as the
+% \mymeta{sequence} grows. Since version 3.0 they are saved sequentially in
+% \emph{linked} property lists of the \mypkg{l3prop} module, called
+% \mymeta{sequential contents}, where it takes the same time with few or many
+% \mymeta{stored contents}. The user interface did not change, so the documents
+% written for the previous versions work without changes.
 % \end{important}
 %
 % \section{Motivation and Acknowledgments}
@@ -969,9 +980,9 @@
 %
 % \keyexampcmd{debug-var}{true \textnormal{\textcolor{lightgray}{\textbar}} false}{false}[setupsc]
 % Determines whether the \mymeta{argument} passed to commands or the \mymeta{body} passed
-% to provided environments is written to the \texttt{.log} file. This \mymeta{key}
+% to provided environments is written to the \myfile{.log} file. This \mymeta{key}
 % is only available as a package option or using |\setupsc|. It is false by
-% default because writing large \mymeta{stored contents} to the \texttt{.log}
+% default because writing large \mymeta{stored contents} to the \myfile{.log}
 % file takes time.
 %
 % \keyexampcmd{verb-env}{true \textnormal{\textcolor{lightgray}{\textbar}} false}{true}[setupsc]
@@ -990,16 +1001,16 @@
 % |\typestored|, |\mergesc| and |\meaningsc| commands. This \mymeta{key}
 % is only available as a package option or using |\setupsc|.
 %
-% \keyexampcmd{store-all}{seq name}{not used}[setupsc]
+% \keyexampcmd{store-all}{name}{not used}[setupsc]
 % It is a \mymeta{meta-key} that sets the \mykey{store-env} key of the \myenv*[no-index]{scontents}
 % environment and the \mykey{store-cmd} key of the |\Scontents| command. This \mymeta{key}
 % is only available as a package option or using |\setupsc|.
 %
-% \keyexampcmd{remember}{seq names}{not used}[setupsc]
-% Sets the \emph{sequences}, a comma separated list of \mymarg{seq names},
+% \keyexampcmd{remember}{names}{not used}[setupsc]
+% Sets the \emph{sequential contents}, a comma separated list of \mymarg{names},
 % whose \mymeta{stored contents} can be used before they are stored, as
 % |\label| and |\ref| do with the references. At the end of the document
-% the \mymeta{stored contents} of these \emph{sequences} are written to the
+% the \mymeta{stored contents} of these \emph{sequential contents} are written to the
 % file \myfile{\textbackslash jobname.sct} and in the next compilation |\getstored|,
 % |\foreachsc|, |\typestored|, |\meaningsc|, |\mergesc| and |\countsc|
 % take the \mymeta{stored contents} from it, so they are available before
@@ -1154,7 +1165,7 @@ Notes for version \version.
 %
 % The \myenv*{scontents} environment takes the optional argument
 % \myoarg{key \textnormal{\textcolor{gray}{=}} val} and the \mymarg{body env}, which it
-% \emph{\enquote{stores}} in a \mymeta{sequence} or \emph{\enquote{writes}}
+% \emph{\enquote{stores}} in a \mymeta{sequential content} or \emph{\enquote{writes}}
 % to an \mymeta{external file} if desired, including \emph{verbatim
 % material}. After the package has been loaded, the environment can be
 % used both in the preamble and in the body of the document.
@@ -1201,13 +1212,13 @@ This text is in the outer environment (after nested).
 %</example>
 % \fi
 %
-% Of course, the \mymeta{stored content} in the \emph{sequence} \mymarg{inner}
-% is \emph{only available} after \mymeta{stored content} in the \emph{sequence}
+% Of course, the \mymeta{stored content} in the \emph{sequential content} \mymarg{inner}
+% is \emph{only available} after \mymeta{stored content} in the \emph{sequential content}
 % \mymarg{outer}  one has been retrieved, either by using the key \mykey{print-env}
 % or |\getstored| command.
 %
 % \begin{important}*
-% It is advisable to store the \mymeta{content} in \emph{sequences} with
+% It is advisable to store the \mymeta{content} in \emph{sequential contents} with
 % different names, so as not to get lost in the order (position) in which
 % it is stored.
 % \end{important}
@@ -1246,21 +1257,21 @@ This text is in the outer environment (after nested).
 % \myoarg{key \textnormal{\textcolor{gray}{=}} val} in the environment.
 % The key \mykey{force-eol} is available for this environment.
 %
-% \keyexampcmd{store-env}{seq name}{contents}[env]
-% Sets the \emph{name} of the \emph{sequence} in which the \mymarg{body env} will be
-% stored. If the \emph{sequence} does not exist, it will be created globally.
+% \keyexampcmd{store-env}{name}{contents}[env]
+% Sets the \emph{name} of the \emph{sequential content} in which the \mymarg{body env} will be
+% stored. If the \emph{sequential content} does not exist, it will be created globally.
 %
 % \keyexampcmd{print-env}{true \textnormal{\textcolor{lightgray}{\textbar}} false}{false}[env]
 % Sets if the \mymeta{stored content} is displayed or not at the time of
 % running the environment. The \mymeta{stored content} is extracted from
-% the \emph{sequence} \mymarg{seq name} set by the key \mykey{store-env}
+% the \emph{sequential content} \mymarg{name} set by the key \mykey{store-env}
 % at the time it is executed.
 %
 % \keyexampcmd{write-env}{file.ext}{not used}[env]
 % Sets the \emph{name} of the \mymeta{external file} in which the \mymarg{body env} of
 % the environment will be written. The \mymeta{file.ext} will be created
 % in the working directory and the \mymarg{body env} will be \emph{stored}
-% in the \emph{sequence} set by the key \mykey{store-env}
+% in the \emph{sequential content} set by the key \mykey{store-env}
 % at the time it is executed. If \mymeta{file.ext} does not exist, it will
 % be created or overwritten if the \mykey{overwrite} key is used.
 %
@@ -1268,7 +1279,7 @@ This text is in the outer environment (after nested).
 % Sets the \emph{name} of the \mymeta{external file} in which the \mymarg{body env} of
 % the environment will be written. The \mymeta{file.ext} will be created
 % in the working directory and the \mymarg{body env} will NOT be \emph{stored}
-% in the \emph{sequence} set by the key \mykey{store-env}
+% in the \emph{sequential content} set by the key \mykey{store-env}
 % at the time it is executed. If \mymeta{file.ext} does not exist, it will
 % be created or overwritten if the \mykey{overwrite} key is used.
 %
@@ -1322,7 +1333,7 @@ This text is in the outer environment (after nested).
 % \fi
 %
 % created the environment |myenvstore| that \mymeta{stored content} in
-% the \emph{sequence} \mymarg{myseq} and will NOT display the \mymeta{stored content}
+% the \emph{sequential content} \mymarg{myseq} and will NOT display the \mymeta{stored content}
 % when the environment it is executed.
 %
 % \subsection{The command \cs{Scontents}}\label{subsec:Scontents}
@@ -1337,11 +1348,11 @@ This text is in the outer environment (after nested).
 % `|*|', the optional argument \myoarg{key \textnormal{\textcolor{gray}{=}} val} and the mandatory
 % \mymarg{argument}, between \emph{braces} or, in the starred version,
 % between two \mymeta[cf=star]{del}, and stores the \mymarg{argument} in
-% the \emph{sequence} set by the key \mykey{store-cmd}.
+% the \emph{sequential content} set by the key \mykey{store-cmd}.
 % \end{function}
 %
 % The command |\Scontents| reads the \mymarg{argument} in standard
-% mode and \emph{\enquote{stores}} it in the \emph{sequence} set
+% mode and \emph{\enquote{stores}} it in the \emph{sequential content} set
 % by the key \mykey{store-cmd} at the time it is executed. It is not
 % possible to pass \emph{verbatim things}, but it is possible to use
 % the implementation of |\Verb| delimited by \emph{braces}
@@ -1351,7 +1362,7 @@ This text is in the outer environment (after nested).
 % is preferable to use the \emph{starred argument} `|*|'.
 %
 % The |\Scontents*| command reads the \mymarg{argument} under \emph{verbatim catcode}
-% regimen and \emph{\enquote{stores}} it in the \emph{sequence} set
+% regimen and \emph{\enquote{stores}} it in the \emph{sequential content} set
 % by the key \mykey{store-cmd} at the time it is executed. If its \emph{\enquote{first}}
 % delimiter is a \emph{brace} `|{|', it will be
 % assumed that the \mymarg{argument} is nested within \emph{braces}. Otherwise it
@@ -1373,14 +1384,14 @@ This text is in the outer environment (after nested).
 % The command options can be configured globally using option in package
 % or the |\setupsc| command and locally using \myoarg{key \textnormal{\textcolor{gray}{=}} val}.
 %
-% \keyexampcmd{store-cmd}{seq name}{contents}[Scontents]
-% Sets the \emph{name} of the \emph{sequence} in which the \mymarg{argument}
-% is stored. If the \emph{sequence} does not exist, it will be created globally.
+% \keyexampcmd{store-cmd}{name}{contents}[Scontents]
+% Sets the \emph{name} of the \emph{sequential content} in which the \mymarg{argument}
+% is stored. If the \emph{sequential content} does not exist, it will be created globally.
 %
 % \keyexampcmd{print-cmd}{true \textnormal{\textcolor{lightgray}{\textbar}} false}{false}[Scontents]
 % Sets if the \mymeta{stored content} is displayed or not at the time of
-% running the command. The \mymeta{stored content} is extracted from the \emph{sequence}
-% \mymarg{seq name} set by the key \mykey{store-cmd} at the time it is executed.
+% running the command. The \mymeta{stored content} is extracted from the \emph{sequential content}
+% \mymarg{name} set by the key \mykey{store-cmd} at the time it is executed.
 %
 % \subsection*{Options for writing files}
 %
@@ -1398,7 +1409,7 @@ This text is in the outer environment (after nested).
 % Sets the \emph{name} of the \mymeta{external file} in which the \mymarg{argument}
 % will be written. The \mymeta{file.ext} will be created in the working
 % directory and the \mymarg{argument} will be \emph{stored}
-% in the \emph{sequence} set by the key \mykey{store-cmd}
+% in the \emph{sequential content} set by the key \mykey{store-cmd}
 % at the time it is executed. If \mymeta{file.ext} does not exist, it will
 % be created or overwritten if the \mykey{overwrite} key is used.
 %
@@ -1406,7 +1417,7 @@ This text is in the outer environment (after nested).
 % Sets the \emph{name} of the \mymeta{external file} in which the \mymarg{argument}
 % will be written. The \mymeta{file.ext} will be created in the working
 % directory and the \mymarg{argument} will NOT be \emph{stored}
-% in any \emph{sequence} set by the key \mykey{store-cmd}
+% in any \emph{sequential content} set by the key \mykey{store-cmd}
 % at the time it is executed. If \mymeta{file.ext} does not exist, it will
 % be created or overwritten if the \mykey{overwrite} key is used.
 %
@@ -1425,12 +1436,12 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\getstored}
 %   \begin{syntax}
-%      \cmdexamp{getstored}[index]{seq name}
+%      \cmdexamp{getstored}[index]{name}
 %   \end{syntax}
 % The command \ics*{getstored} takes the optional argument
-% \myoarg{index} and the mandatory argument \mymarg{seq name}, and
+% \myoarg{index} and the mandatory argument \mymarg{name}, and
 % retrieves the \mymeta{stored content} whose \emph{position} in the
-% \emph{sequence} \mymarg{seq name} is the \emph{integer value} set in
+% \emph{sequential content} \mymarg{name} is the \emph{integer value} set in
 % \mymeta{index}. A \emph{negative} \mymeta{index} counts from the last
 % \mymeta{stored content} and, if the \emph{optional argument} is not
 % passed, the \emph{\enquote{last}} \mymeta{stored content} is retrieved.
@@ -1443,15 +1454,15 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\foreachsc}
 %   \begin{syntax}
-%     \cmdexamp{foreachsc}[key \textnormal{\textcolor{gray}{=}} val]{seq name}
+%     \cmdexamp{foreachsc}[key \textnormal{\textcolor{gray}{=}} val]{name}
 %   \end{syntax}
 % The command \ics*{foreachsc} takes the optional argument
-% \myoarg{key \textnormal{\textcolor{gray}{=}} val} and the mandatory argument \mymarg{seq name},
+% \myoarg{key \textnormal{\textcolor{gray}{=}} val} and the mandatory argument \mymarg{name},
 % and executes the command |\getstored| on each \mymeta{stored content}
-% in the \emph{sequence} \mymarg{seq name}, or |\typestored| or
+% in the \emph{sequential content} \mymarg{name}, or |\typestored| or
 % |\meaningsc| with the \mykey{typestored} or \mykey{meaningsc} key. If the
 % \emph{optional argument} is not passed, |\getstored| is executed on all
-% the \mymeta{stored content} in the \emph{sequence} \mymarg{seq name}.
+% the \mymeta{stored content} in the \emph{sequential content} \mymarg{name}.
 % \end{function}
 %
 % \subsubsection*{Options for command}
@@ -1470,33 +1481,33 @@ This text is in the outer environment (after nested).
 %
 % \keyexampcmd{sep}{code}{empty}[foreachsc]
 % Establishes the \emph{separation} between each \mymeta{stored content}
-% in the \emph{sequence} \mymarg{seq name}.
+% in the \emph{sequential content} \mymarg{name}.
 % For example, you can use |sep={\\[10pt]}| for vertical separation of
 % \mymeta{stored contents}.
 %
 % \keyexampcmd{step}{integer}{1}[foreachsc]
 % Sets the \emph{increment} (\mymeta{step}) applied to the value set by key \mykey{start}
-% for each \mymeta{stored content} in the \emph{sequence} \mymarg{seq name}.
+% for each \mymeta{stored content} in the \emph{sequential content} \mymarg{name}.
 % The value must be a \mymeta{positive integer}.
 %
 % \keyexampcmd{start}{integer}{1}[foreachsc]
 % Set the \emph{position} of the \mymeta{stored content} within the
-% \emph{sequence} \mymarg{seq name} from which to \emph{start} executing.
+% \emph{sequential content} \mymarg{name} from which to \emph{start} executing.
 % The value must be a \mymeta{positive integer}.
 %
 % \keyexampcmd{stop}{integer}{total}[foreachsc]
 % Set the \emph{position} of the \mymeta{stored content} within the
-% \emph{sequence} \mymarg{seq name} at which execution ends. The value
+% \emph{sequential content} \mymarg{name} at which execution ends. The value
 % must be a \mymeta{positive integer}.
 %
 % \keyexampcmd{before}{code}{empty}[foreachsc]
 % Sets the \mymarg{code} that will be executed \emph{before} each \mymeta{stored content}
-% within the \emph{sequence} \mymarg{seq name}. The \mymarg{code} must
+% within the \emph{sequential content} \mymarg{name}. The \mymarg{code} must
 % be passed \emph{between braces} `|{ }|'.
 %
 % \keyexampcmd{after}{code}{empty}[foreachsc]
 % Sets the \mymarg{code} that will be executed \emph{after} each \mymeta{stored content}
-% within the \emph{sequence} \mymarg{seq name}. The \mymarg{code} must
+% within the \emph{sequential content} \mymarg{name}. The \mymarg{code} must
 % be passed \emph{between braces} `|{ }|'.
 %
 % \newsavebox{\hashbox}
@@ -1505,7 +1516,7 @@ This text is in the outer environment (after nested).
 % \end{lrbox}
 %
 % \keyexampcmd{wrapper}{code{} \space\usebox{\hashbox} more code}{empty}[foreachsc]
-% Wraps the \mymeta{stored content} within the \emph{sequence} \mymarg{seq name}
+% Wraps the \mymeta{stored content} within the \emph{sequential content} \mymarg{name}
 % referenced by |{#1}|. The \mymarg{code} must be passed \emph{between braces}
 % `|{ }|'.
 % For example |\foreachsc[wrapper={\makebox[1em][l]{#1}}]{contents}|.
@@ -1514,19 +1525,19 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\typestored}
 %   \begin{syntax}
-%     \cmdexamp{typestored}[index\textnormal{\textcolor{gray}{,}} start-stop\textnormal{\textcolor{gray}{,}} 1-end\textnormal{\textcolor{gray}{,}} keys]{seq name}
+%     \cmdexamp{typestored}[index\textnormal{\textcolor{gray}{,}} start-stop\textnormal{\textcolor{gray}{,}} 1-end\textnormal{\textcolor{gray}{,}} keys]{name}
 %   \end{syntax}
 % The command \ics*{typestored} takes the optional argument with the
 % \mymeta{index}, the \mymeta{start-stop}, the \mymeta{1-end} and the
-% \mymeta{keys}, and the mandatory argument \mymarg{seq name}, and prints
-% the \mymeta{stored content} in the \emph{sequence} \mymarg{seq name}
+% \mymeta{keys}, and the mandatory argument \mymarg{name}, and prints
+% the \mymeta{stored content} in the \emph{sequential content} \mymarg{name}
 % in the internal \myenv*[no-index]{verbatimsc} environment
 % (\S\ref{subsec:verbatimsc}). If the \emph{optional argument} is not
 % passed, the \emph{first} \mymeta{stored content} is printed.
 % \end{function}
 %
 % The \emph{integer value} set in \mymeta{index} is the \emph{position}
-% of the \mymeta{stored content} in the \emph{sequence} \mymarg{seq name},
+% of the \mymeta{stored content} in the \emph{sequential content} \mymarg{name},
 % a \emph{negative} \mymeta{index} counts from the last
 % \mymeta{stored content} as in |\getstored|. The \emph{integer values}
 % set in \mymeta{start-stop} define a \emph{range} of positions, where
@@ -1552,12 +1563,12 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\meaningsc}
 %   \begin{syntax}
-%     \cmdexamp{meaningsc}[index\textnormal{\textcolor{gray}{,}} start-stop\textnormal{\textcolor{gray}{,}} 1-end\textnormal{\textcolor{gray}{,}} keys]{seq name}
+%     \cmdexamp{meaningsc}[index\textnormal{\textcolor{gray}{,}} start-stop\textnormal{\textcolor{gray}{,}} 1-end\textnormal{\textcolor{gray}{,}} keys]{name}
 %   \end{syntax}
 % The command \ics*{meaningsc} takes the same optional argument as
 % |\typestored| (\S\ref{subsec:typestored}) and the mandatory argument
-% \mymarg{seq name}, and prints the \emph{meaning} of the
-% \mymeta{stored content} in the \emph{sequence} \mymarg{seq name}, as
+% \mymarg{name}, and prints the \emph{meaning} of the
+% \mymeta{stored content} in the \emph{sequential content} \mymarg{name}, as
 % |\meaning| does, on a single line. The \mymeta{index},
 % \mymeta{start-stop}, \mymeta{1-end} and \mymeta{keys} have the same
 % behavior as in |\typestored| and, if the \emph{optional argument} is
@@ -1568,7 +1579,7 @@ This text is in the outer environment (after nested).
 %
 % \newsavebox{\argmergesc}
 % \begin{lrbox}{\argmergesc}
-% \small\mymarg{seq A}\myoarg{index}\textcolor{gray}{, }\mymarg{seq B}\myoarg{start \textcolor{gray}{-} stop}\textcolor{gray}{, }\mymarg{seq C}\myoarg{1-end}
+% \small\mymarg{name A}\myoarg{index}\textcolor{gray}{, }\mymarg{name B}\myoarg{start \textcolor{gray}{-} stop}\textcolor{gray}{, }\mymarg{name C}\myoarg{1-end}
 % \end{lrbox}
 %
 % \begin{function}{\mergesc}
@@ -1578,9 +1589,9 @@ This text is in the outer environment (after nested).
 % The command \ics*{mergesc} takes the optional argument with the
 % \mymeta{keys}, one of them \mykey{typestored}, \mykey{meaningsc} or
 % \mykey{getstored}, and the mandatory argument with a
-% \emph{comma separated list} of \emph{sequences}, and assembles the
-% \mymeta{stored content} in them, as \mymarg{seq A}|[1]|,
-% \mymarg{seq B}|[2-5]| and \mymarg{seq C}|[1-|\mykey{end}|]| in the
+% \emph{comma separated list} of \emph{sequential contents}, and assembles the
+% \mymeta{stored content} in them, as \mymarg{name A}|[1]|,
+% \mymarg{name B}|[2-5]| and \mymarg{name C}|[1-|\mykey{end}|]| in the
 % syntax, and then executes |\typestored| (\S\ref{subsec:typestored}) if
 % the \mykey{typestored} key is active, |\meaningsc|
 % (\S\ref{subsec:meaningsc}) if the \mykey{meaningsc} key is active, or
@@ -1589,8 +1600,8 @@ This text is in the outer environment (after nested).
 % \end{function}
 %
 % The \mymarg{argument} taken by this command is a \emph{comma separated list}
-% of the form \mymarg{seq name} followed by either \myoarg{index},
-% \myoarg{start-stop} or \myoarg{1-end}, a \mymarg{seq name} alone
+% of the form \mymarg{name} followed by either \myoarg{index},
+% \myoarg{start-stop} or \myoarg{1-end}, a \mymarg{name} alone
 % assembles all its \mymeta{stored content}.
 % The use of the keys \mykey{typestored}, \mykey{meaningsc} or
 % \mykey{getstored} are \emph{\enquote{mandatory}} and disjoint from each
@@ -1687,12 +1698,12 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\countsc}
 %   \begin{syntax}
-%      \cmdexamp{countsc}{seq name}
+%      \cmdexamp{countsc}{name}
 %   \end{syntax}
 % The command \ics*{countsc} takes the mandatory argument
-% \mymarg{seq name} and returns the number of \mymeta{stored content} in
-% the \emph{sequence} \mymarg{seq name}. The command is expandable, so it
-% can be used in an \emph{integer expression}, and if the \emph{sequence}
+% \mymarg{name} and returns the number of \mymeta{stored content} in
+% the \emph{sequential content} \mymarg{name}. The command is expandable, so it
+% can be used in an \emph{integer expression}, and if the \emph{sequential content}
 % does not exist an \enquote{error} is returned along with |0|.
 % \end{function}
 %
@@ -1700,11 +1711,11 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\cleanseqsc}
 %   \begin{syntax}
-%      \cmdexamp{cleanseqsc}{seq name}
+%      \cmdexamp{cleanseqsc}{name}
 %   \end{syntax}
 % The command \ics*{cleanseqsc} takes the mandatory argument
-% \mymarg{seq name} and removes all \mymeta{stored content} in the
-% \emph{sequence} \mymarg{seq name}. If the \emph{sequence} does not
+% \mymarg{name} and removes all \mymeta{stored content} in the
+% \emph{sequential content} \mymarg{name}. If the \emph{sequential content} does not
 % exist, it is created empty.
 % \end{function}
 %
@@ -1713,9 +1724,9 @@ This text is in the outer environment (after nested).
 % For other packages and for the code written with \mypkg{expl3}, the
 % \mymeta{stored contents} can be read without printing them with the
 % following functions. They work in \hologo{LaTeX}, \hologo{plainTeX} and
-% \hologo{ConTeXt} and also read the \emph{sequences} set by the
+% \hologo{ConTeXt} and also read the \emph{sequential contents} set by the
 % \mykey{remember} key. A \mymeta{stored content} can also be added to a
-% \emph{sequence} from the code with \myhlc|\scontents_gput:nn|.
+% \emph{sequential content} from the code with \myhlc|\scontents_gput:nn|.
 %
 % The \mymeta{stored contents} are given as they were stored, without the
 % mark that \mypkg*[no-index]{scontents} adds to hide the last end of line.
@@ -1735,40 +1746,40 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}[EXP,pTF]{\scontents_if_exist:n}
 %   \begin{syntax}
-%     \myhlc|\scontents_if_exist_p:n| \mymarg{seq name}
-%     \myhlc|\scontents_if_exist:nTF| \mymarg{seq name} \mymarg{true code} \mymarg{false code}
+%     \myhlc|\scontents_if_exist_p:n| \mymarg{name}
+%     \myhlc|\scontents_if_exist:nTF| \mymarg{name} \mymarg{true code} \mymarg{false code}
 %   \end{syntax}
-% Tests if the \emph{sequence} \mymarg{seq name} exists.
+% Tests if the \emph{sequential content} \mymarg{name} exists.
 % \end{function}
 %
 % \begin{function}[EXP]{\scontents_count:n}
 %   \begin{syntax}
-%     \myhlc|\scontents_count:n| \mymarg{seq name}
+%     \myhlc|\scontents_count:n| \mymarg{name}
 %   \end{syntax}
-% Leaves the number of \mymeta{stored contents} in the \emph{sequence}
-% \mymarg{seq name} in the input stream, or |0| if it does not exist,
+% Leaves the number of \mymeta{stored contents} in the \emph{sequential content}
+% \mymarg{name} in the input stream, or |0| if it does not exist,
 % without an \enquote{error}. It can be used in an \emph{integer
 % expression}.
 % \end{function}
 %
 % \begin{function}{\scontents_get:nnN}
 %   \begin{syntax}
-%     \myhlc|\scontents_get:nnN| \mymarg{seq name} \mymarg{index} \mymeta{tl var}
+%     \myhlc|\scontents_get:nnN| \mymarg{name} \mymarg{index} \mymeta{tl var}
 %   \end{syntax}
 % Sets the \mymeta{tl var}, locally, to the \mymeta{stored content} at the
-% position \mymarg{index} of the \emph{sequence} \mymarg{seq name}. The
+% position \mymarg{index} of the \emph{sequential content} \mymarg{name}. The
 % \mymarg{index} is an \emph{integer expression}, a negative one counts
-% from the end. If the \emph{sequence} does not exist or the
+% from the end. If the \emph{sequential content} does not exist or the
 % \mymarg{index} is out of range, the \mymeta{tl var} is empty and an
 % \enquote{error} is returned.
 % \end{function}
 %
 % \begin{function}{\scontents_gput:nn, \scontents_gput:nV, \scontents_gput:ne}
 %   \begin{syntax}
-%     \myhlc|\scontents_gput:nn| \mymarg{seq name} \mymarg{content}
+%     \myhlc|\scontents_gput:nn| \mymarg{name} \mymarg{content}
 %   \end{syntax}
-% Adds the \mymarg{content} at the end of the \emph{sequence}
-% \mymarg{seq name}, globally, creating it if it does not exist, as one
+% Adds the \mymarg{content} at the end of the \emph{sequential content}
+% \mymarg{name}, globally, creating it if it does not exist, as one
 % environment \myenv*[no-index]{scontents} does: \myhlc|\scontents_count:n|
 % grows by one and the \mymarg{index} |-1| refers to it.
 % \end{function}
@@ -1777,11 +1788,11 @@ This text is in the outer environment (after nested).
 % tokens as the content of the environment, the lines are separated by
 % \myhlc|^^J| and the mark that hides the last end of line is added unless
 % the key \mykey{force-eol} is true. An empty \mymarg{content} is stored
-% without a message and nothing is written in the \texttt{.log} file. If
-% \mymarg{seq name} is blank or is the name |sc!internal|, used by
+% without a message and nothing is written in the \myfile{.log} file. If
+% \mymarg{name} is blank or is the name |sc!internal|, used by
 % |\mergesc|, an \enquote{error} is returned and nothing is stored. For
 % example, this adds a \mymeta{stored content} with two lines to the
-% \emph{sequence} |results|:
+% \emph{sequential content} |results|:
 % \iffalse
 %<*example>
 % \fi
@@ -1798,17 +1809,17 @@ This text is in the outer environment (after nested).
 %
 % \begin{function}{\scontents_map_inline:nn}
 %   \begin{syntax}
-%     \myhlc|\scontents_map_inline:nn| \mymarg{seq name} \mymarg{inline function}
+%     \myhlc|\scontents_map_inline:nn| \mymarg{name} \mymarg{inline function}
 %   \end{syntax}
 % Applies the \mymarg{inline function} to each \mymeta{stored content} of
-% the \emph{sequence} \mymarg{seq name}, in order, the
+% the \emph{sequential content} \mymarg{name}, in order, the
 % \mymeta{stored content} is `|#1|'. The \mymarg{inline function} can use
 % the other functions and \myhlc|\scontents_map_inline:nn| again. If the
-% \emph{sequence} does not exist an \enquote{error} is returned.
+% \emph{sequential content} does not exist an \enquote{error} is returned.
 % \end{function}
 %
-% For example, this shows in the \texttt{.log} file each
-% \mymeta{stored content} of the \emph{sequence} |data| converted to
+% For example, this shows in the \myfile{.log} file each
+% \mymeta{stored content} of the \emph{sequential content} |data| converted to
 % uppercase:
 % \iffalse
 %<*example>
@@ -1858,7 +1869,7 @@ This text is in the outer environment (after nested).
 % Sets, globally, the \mymarg{code} executed at the end of the environment
 % \mymarg{env name} after its content is stored, inside the environment, so
 % the \mymeta{keys} of the environment keep their values. In the
-% \mymarg{code}, `|#1|' is the name of the \emph{sequence} and `|#2|' is
+% \mymarg{code}, `|#1|' is the name of the \emph{sequential content} and `|#2|' is
 % the \mymeta{index} of the new \mymeta{stored content}, and the
 % \emph{catcodes} are those of the document. The \mymarg{code} is not
 % executed if the content was not stored. A new call replaces the
@@ -1866,7 +1877,7 @@ This text is in the outer environment (after nested).
 % \end{function}
 %
 % For example, this saves the \mymeta{key} |label|
-% of the environment |myenv| with the \emph{sequence} and the
+% of the environment |myenv| with the \emph{sequential content} and the
 % \mymeta{index} of each \mymeta{stored content}:
 % \iffalse
 %<*example>
@@ -1919,7 +1930,7 @@ This text is in the outer environment (after nested).
 \begin{scontents}[store-env=abstract,print-env=true]
 \begin{abstract}
 This package allows to store \hologo{LaTeX} code, including \enquote{\emph{verbatim}},
-in \mymeta{sequences} using the \mypkg{l3prop} module of \mypkg{expl3}. The \mymeta{stored
+in \mymeta{sequential contents} using the \mypkg{l3prop} module of \mypkg{expl3}. The \mymeta{stored
 content} can be used as many times as desired in the document, additionally you can write
 to \mymeta{external files} or show it in \mymeta{verbatim style}.
 \end{abstract}
@@ -1936,13 +1947,14 @@ to \mymeta{external files} or show it in \mymeta{verbatim style}.
 % \fi
 \begin{examplecode}[numbers=left]
 \begin{scontents}[store-env=description, print-env=true]
-The \mypkg*[no-index]{scontents} package allows to \mymeta{store contents} in \mymeta{sequences}
+The \mypkg*[no-index]{scontents} package allows to \mymeta{store contents} in \mymeta{sequential contents}
 or \mymeta{external files}. In some ways it is similar to the \mypkg{filecontentsdef}
 package, with the difference in which the \mymeta{content} is stored. The idea behind
 this package is to get an approach to \hologo{ConTeXt}
-\emph{\enquote{buffers}}: the \mymeta{stored contents} are saved sequentially
-in a \emph{linked} property list, the \mymeta{sequence}, and each one can be
-used by its \mymeta{index} as many times as desired.
+\emph{\enquote{buffers}}: the \mymeta{stored contents} with the same name are
+saved sequentially, one after another, in a \emph{linked} property list, the
+\mymeta{sequential content}, and each one can be used by its \mymeta{index}
+as many times as desired.
 \end{scontents}
 \end{examplecode}
 % \iffalse
@@ -2046,7 +2058,7 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{Stored contents before storing them}\label{exa:remember}
 %
 % The \mykey{remember} key in action: the \mymeta{stored contents} of the
-% \emph{sequence} |objectives| are used in the section
+% \emph{sequential content} |objectives| are used in the section
 % \enquote{Objectives} before they are stored in the section
 % \enquote{Methods}, as requested at
 % \url{https://github.com/pablgonz/scontents/issues/1}. It needs two
@@ -2168,7 +2180,7 @@ $ pdfdetach -saveall scontents.pdf
 %        \item Added the \mykey{expand} key to store the content expanded.
 %        \item Added the \mykey{verb-env} key, it requires a value. The environment \myenv*[no-index]{verbatimsc} is defined at the beginning of the document and only if it does not exist.
 %        \item |\foreachsc| and the \mykey{remember} key work in linear time.
-%        \item Fix \mykey{force-eol} and avoid the overload warning when opening files in \hologo{ConTeXt} LMTX.
+%        \item Fix \mykey{force-eol}.
 %        \item Use variants instead of \myhlc|\exp_args| in the code.
 %        \item New function \myhlc|\scontents_gput:nn| to store a content from the code (GitHub issue \#14).
 %        \item Each environment created with |\newenvsc| reads its options in its own family of \mymeta{keys}, new functions \myhlc|\scontents_keys_define:nn| and \myhlc|\scontents_set_store_hook:nn| (GitHub issue \#13).
@@ -2185,7 +2197,7 @@ $ pdfdetach -saveall scontents.pdf
 %        \item Fix warning for empty argument in |\Scontents| and |\Scontents*|.
 %        \item Add error for empty sequence names and undefined sequences.
 %        \item Check positive integers in \mykey{start}, \mykey{step}, \mykey{stop} and \mykey{width-tab} keys.
-%        \item The messages for writing and overwriting files only go to the \texttt{.log} file.
+%        \item The messages for writing and overwriting files only go to the \myfile{.log} file.
 %        \item Fix \mykey{wrapper} key and allow |\par| in the optional argument of |\foreachsc|.
 %        \item Fix negative \mymeta{index} in |\typestored|, |\meaningsc| and |\mergesc|.
 %        \item Fix the check of existing \mymeta{output files} in \hologo{ConTeXt} for files written in the same run.
@@ -2205,7 +2217,7 @@ $ pdfdetach -saveall scontents.pdf
 %    \begin{itemize}
 %        \item Internal environment \myenv*[no-index]{verbatimsc} update for \emph{tagged} \texttt{PDF}.
 %        \item Update requirement to \hologo{LaTeX} release 2026-06-01.
-%        \item Add \mykey{debug-var} key for writing variables to the \texttt{.log} file.
+%        \item Add \mykey{debug-var} key for writing variables to the \myfile{.log} file.
 %        \item Update and improvements documentation and examples.
 %    \end{itemize}
 % \item [v2.6 (ctan), 2025-11-20]
@@ -2426,7 +2438,7 @@ $ pdfdetach -saveall scontents.pdf
 %   }
 %   The \hologo{plainTeX} and \hologo{ConTeXt} loaders are similar. We
 %   define the constant string \myhlc|\c_@@_version_str| with the version
-%   info and add |\ExplSyntaxOn| to be able to load the frozen
+%   info and add \myhlc|\ExplSyntaxOn| to be able to load the frozen
 %   \mypkg{xparse}\cite{xparse}. In \hologo{ConTeXt} the module is loaded
 %   after \myhlc|\unprotect|, which makes `|!|' a letter, but
 %   \mypkg{expl3} and \myfile{xparse-generic.tex} use `|!|' in boolean
@@ -2617,13 +2629,13 @@ $ pdfdetach -saveall scontents.pdf
 %    \begin{macrocode}
 %<!context>\cs_new_eq:NN \@@_retokenize:n \tl_retokenize:n
 %    \end{macrocode}
-%   In \hologo{ConTeXt} LMTX the primitive |\scantokens| of LuaMetaTeX
-%   does not split its argument into lines at the |\newlinechar|, so all
+%   In \hologo{ConTeXt} LMTX the primitive \myhlc|\scantokens| of LuaMetaTeX
+%   does not split its argument into lines at the \myhlc|\newlinechar|, so all
 %   the lines of the \mymeta{stored content} would be rescanned as a
 %   single line. There the lines are passed one by one to |tex.print|,
-%   which ends each of them with the |\endlinechar|, as |\scantokens| does.
-%   The last string printed by |tex.print| in a |\directlua| gets no
-%   |\endlinechar|, so an empty string is printed at the end: the last
+%   which ends each of them with the \myhlc|\endlinechar|, as \myhlc|\scantokens| does.
+%   The last string printed by |tex.print| in a \myhlc|\directlua| gets no
+%   \myhlc|\endlinechar|, so an empty string is printed at the end: the last
 %   line of the \mymeta{stored content} keeps its end of line, which is
 %   needed by the key \mykey{force-eol}.
 %   The test with \myhlc|\contextlmtxmode| is adapted from the file
@@ -2677,22 +2689,22 @@ $ pdfdetach -saveall scontents.pdf
 %   `\myhlc|%|' before they are changed, the last one in
 %   \myhlc|\l_@@_eol_catcode_int|, and \myhlc|\@@_expand_catcodes:|
 %   restores them to read the content again. There `\myhlc|#|' is an
-%   \enquote{other} character and the |\endlinechar| is `\myhlc|^^J|', also
+%   \enquote{other} character and the \myhlc|\endlinechar| is `\myhlc|^^J|', also
 %   \enquote{other}, so the ends of line are kept as `\myhlc|^^J|' and are
 %   not expanded.
 %
 %   The function \myhlc|\@@_expand_tl:N| expands the token list passed in
 %   `|#1|' with \myhlc|\tl_gset:Ne|, which also accepts `\myhlc|#|' in the
-%   content. In \LaTeX{} it is done in a group where |\protect| is
-%   |\@unexpandable@protect|, as in |\protected@edef|, so the robust
+%   content. In \LaTeX{} it is done in a group where \myhlc|\protect| is
+%   \myhlc|\@unexpandable@protect|, as in \myhlc|\protected@edef|, so the robust
 %   commands are not expanded. The function \myhlc|\@@_expand_rescan:N| reads the
 %   content in `|#1|' again in a group with \myhlc|\@@_expand_catcodes:|,
-%   using |\scantokens| directly, which splits the text at the
-%   |\newlinechar| `\myhlc|^^J|'; the end of the text is marked by
-%   \myhlc|\q_@@_stop| in |\everyeof| and \myhlc|\@@_expand_rescan:w|
+%   using \myhlc|\scantokens| directly, which splits the text at the
+%   \myhlc|\newlinechar| `\myhlc|^^J|'; the end of the text is marked by
+%   \myhlc|\q_@@_stop| in \myhlc|\everyeof| and \myhlc|\@@_expand_rescan:w|
 %   saves the result in \myhlc|\g_@@_expand_tl|. The kernel function
 %   \myhlc|\tl_set_rescan:Nnn| is not used because it takes the
-%   |\newlinechar| from the |\endlinechar| before the setup and, in
+%   \myhlc|\newlinechar| from the \myhlc|\endlinechar| before the setup and, in
 %   \hologo{LuaTeX}, a `\myhlc|%|' in the content also removes the end of
 %   the text. The function \myhlc|\@@_expand_verb:N| reads the content
 %   again, removes the last end of line added by this reading with
@@ -2750,8 +2762,8 @@ $ pdfdetach -saveall scontents.pdf
 %<!context>    \@@_expand_tl:N #1
 %<!context>  }
 %    \end{macrocode}
-%   In \hologo{ConTeXt} LMTX, where |\scantokens| does not split the text
-%   at the |\newlinechar|, the content is read again line by line with
+%   In \hologo{ConTeXt} LMTX, where \myhlc|\scantokens| does not split the text
+%   at the \myhlc|\newlinechar|, the content is read again line by line with
 %   |scontents_retokenize|, inside \myhlc|\tl_gset:Ne|, so it is read and
 %   expanded in one step.
 %    \begin{macrocode}
@@ -2795,35 +2807,6 @@ $ pdfdetach -saveall scontents.pdf
       \exp_not:N \q_@@_stop #3
   }
   { \tl_if_empty:nF {#2} { \tl_set:Nn #3 {#1} } }
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}[int]{\@@_iow_open:Nn}
-%   The function \myhlc|\@@_iow_open:Nn| opens the \mymeta{output file}
-%   passed in `|#2|' in the stream `|#1|'. In \hologo{LaTeX},
-%   \hologo{plainTeX} and \hologo{ConTeXt} MkIV it is \myhlc|\iow_open:Nn|.
-%    \begin{macrocode}
-%<!context>\cs_new_eq:NN \@@_iow_open:Nn \iow_open:Nn
-%    \end{macrocode}
-%   In \hologo{ConTeXt} LMTX the first \myhlc|\iow_open:Nn| allocates the
-%   stream with |\newwrite|, which defines it as |\permanent|, and then
-%   assigns it again, so LuaMetaTeX writes the warning
-%   \enquote{csname overload}. The warning is harmless and is avoided
-%   with |\pushoverloadmode| and |\popoverloadmode|, as suggested by
-%   Max Chernoff.
-%    \begin{macrocode}
-%<*context>
-\bool_if:NTF \contextlmtxmode
-  {
-    \cs_new_protected:Npn \@@_iow_open:Nn #1#2
-      {
-        \pushoverloadmode
-        \iow_open:Nn #1 {#2}
-        \popoverloadmode
-      }
-  }
-  { \cs_new_eq:NN \@@_iow_open:Nn \iow_open:Nn }
-%</context>
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2921,7 +2904,7 @@ $ pdfdetach -saveall scontents.pdf
 %   The token list \myhlc|\l_@@_cmd_name_tl| stores the \emph{name} of the
 %   command that receives the \mymeta{keys}: |\Scontents|, |\foreachsc|,
 %   |\typestored|, |\meaningsc|, |\mergesc|, |\setupsc|, |\newenvsc| or
-%   |\usepackage| for the options of the package. It is used in the
+%   \myhlc|\usepackage| for the options of the package. It is used in the
 %   messages for unknown \mymeta{keys} (\S\ref{key:unknown-keys}).
 %    \begin{macrocode}
 \tl_new:N \l_@@_cmd_name_tl
@@ -3003,7 +2986,7 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}[int]{undefined-storage, index-out-of-range}
 %   The \enquote{error} |undefined-storage| is raised when the
-%   \emph{sequence} passed to |\getstored|, |\foreachsc|, |\typestored|,
+%   \emph{sequential content} passed to |\getstored|, |\foreachsc|, |\typestored|,
 %   |\meaningsc|, |\mergesc|, |\countsc| or to the functions of the
 %   programming interface does not exist
 %   (\S\ref{fun:sequences}, \S\ref{cmd:foreachsc}, \S\ref{cmd:mergesc},
@@ -3039,7 +3022,7 @@ $ pdfdetach -saveall scontents.pdf
 %   \mykey{width-tab}, \mykey{start}, \mykey{step} or \mykey{stop} receive
 %   a value that is not a \mymeta{positive integer}
 %   (\S\ref{key:package},~\S\ref{key:foreachsc}) and the \enquote{error}
-%   |empty-store-name| is raised when the name of the \emph{sequence} is
+%   |empty-store-name| is raised when the name of the \emph{sequential content} is
 %   blank (\S\ref{fun:sequences}). The \enquote{error}
 %   |reserved-store-name| is raised when \myhlc|\scontents_gput:nn|
 %   receives the name |sc!internal| and the \enquote{error}
@@ -3074,7 +3057,7 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}[int]{writing-file, overwrite-file, not-writing}
 %   The \enquote{info} messages |writing-file| and |overwrite-file| are
-%   written to the \texttt{.log} file when an \mymeta{output file} is
+%   written to the \myfile{.log} file when an \mymeta{output file} is
 %   written or overwritten and the \enquote{warning} |not-writing| is
 %   issued when the \mymeta{output file} already exists and the key
 %   \mykey{overwrite} is not active (\S\ref{fun:utility}).
@@ -3139,7 +3122,7 @@ $ pdfdetach -saveall scontents.pdf
 %   package, by |\setupsc| and by the environments and commands. The
 %   unknown \mymeta{keys} are passed to \myhlc|\@@_unknown_keys_cmd:n|
 %   (\S\ref{key:unknown-keys}), which names the command from
-%   \myhlc|\l_@@_cmd_name_tl|: |\usepackage| for the options of the
+%   \myhlc|\l_@@_cmd_name_tl|: \myhlc|\usepackage| for the options of the
 %   package, |\setupsc| or |\newenvsc| for the \mymeta{initial keys} of
 %   an environment.
 %    \begin{macrocode}
@@ -3429,7 +3412,7 @@ $ pdfdetach -saveall scontents.pdf
   {
     \@@_file_if_writable:nT {#1}
       {
-        \@@_iow_open:Nn \l_@@_file_write_iow {#1}
+        \iow_open:Nn \l_@@_file_write_iow {#1}
         \iow_now:Nn  \l_@@_file_write_iow {#2}
         \iow_close:N \l_@@_file_write_iow
       }
@@ -3600,10 +3583,10 @@ $ pdfdetach -saveall scontents.pdf
 %    \end{macrocode}
 % \end{macro}
 %
-% \subsection{Functions for sequences}\label{fun:sequences}
+% \subsection{Functions for sequential contents}\label{fun:sequences}
 %
 % The \emph{storage system} of the package \mypkg*[no-index]{scontents}
-% keeps each \emph{sequence} in a \emph{linked} |prop| variable, whose
+% keeps each \emph{sequential content} in a \emph{linked} |prop| variable, whose
 % keys are the \mymeta{indexes} |1|, |2|, \dots{} of the
 % \mymeta{stored contents}, and an |int| variable with their number. A
 % \emph{linked} |prop| variable saves each value in its own control
@@ -3626,11 +3609,11 @@ $ pdfdetach -saveall scontents.pdf
 %     \@@_store_gclear:n,
 %   }
 % \begin{macro}[int,pTF]{\@@_store_if_exist:n}
-%   The \emph{storage} named by `|#1|', |name_|\meta{seq name} for the
+%   The \emph{storage} named by `|#1|', |name_|\meta{name} for the
 %   \mymeta{stored contents} of the current compilation and
-%   |prev_|\meta{seq name} for those of the previous one
+%   |prev_|\meta{name} for those of the previous one
 %   (\S\ref{subsec:remember}), uses the variables
-%   \cs[no-index]{g_@@_\#1_prop} and \cs[no-index]{g_@@_\#1_int}. The
+%   \myhlc|\g_@@_#1_prop| and \myhlc|\g_@@_#1_int|. The
 %   function \myhlc|\@@_store_new:n| creates them, the conditional
 %   \myhlc|\@@_store_if_exist:nTF| tests if they exist and
 %   \myhlc|\@@_store_gput:nn| creates them if needed and adds the content
@@ -3689,7 +3672,7 @@ $ pdfdetach -saveall scontents.pdf
 % \end{macro}
 %
 % \begin{macro}[int]{\g_@@_name_sc!internal_prop, \g_@@_name_sc!internal_int}
-%   The \emph{storage} |name_sc!internal| is the \emph{internal sequence}
+%   The \emph{storage} |name_sc!internal| is the \emph{internal sequential content}
 %   assembled by |\mergesc| (\S\ref{cmd:mergesc}).
 %    \begin{macrocode}
 \@@_store_new:n { name_sc!internal }
@@ -3699,7 +3682,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_append_contents:nn, \@@_append_contents:Ve}
 %   The function \myhlc|\@@_append_contents:nn| appends the
 %   \mymarg{body env} of an environment or the \mymarg{argument} of a
-%   command, passed in `|#2|', to the end of the \emph{sequence} passed in
+%   command, passed in `|#2|', to the end of the \emph{sequential content} passed in
 %   `|#1|', creating it if it does not exist.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_append_contents:nn #1 #2
@@ -3710,8 +3693,8 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}[int]{\@@_store_to_seq:NN}
 %   The function \myhlc|\@@_store_to_seq:NN| writes the recorded content
-%   in `|#1|' to the \texttt{.log} file if \mykey{debug-var} is true and
-%   stores it in the \emph{sequence} named by `|#2|'.
+%   in `|#1|' to the \myfile{.log} file if \mykey{debug-var} is true and
+%   stores it in the \emph{sequential content} named by `|#2|'.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_store_to_seq:NN #1 #2
   {
@@ -3736,10 +3719,10 @@ $ pdfdetach -saveall scontents.pdf
 %   or the \mymarg{argument} of |\Scontents|.
 %
 %   Then \myhlc|\@@_store_to_seq:NN| stores the content in the
-%   \emph{sequence} named by `|#2|' and, if the boolean passed in `|#3|', set
+%   \emph{sequential content} named by `|#2|' and, if the boolean passed in `|#3|', set
 %   by the \mykey{print-env} or \mykey{print-cmd} key, is true, the content
-%   is printed from the \emph{sequence} by \myhlc|\@@_lastfrom_seq:V|. If
-%   the \emph{name} of the \emph{sequence} is blank, the \enquote{error}
+%   is printed from the \emph{sequential content} by \myhlc|\@@_lastfrom_seq:V|. If
+%   the \emph{name} of the \emph{sequential content} is blank, the \enquote{error}
 %   |empty-store-name| is raised and nothing is stored or printed.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_finish_storing:NNN #1 #2 #3
@@ -3767,18 +3750,18 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}[int]{\@@_seq_count:n, \@@_seq_item:nn}
 % \begin{macro}[int,TF]{\@@_seq_if_exist:n}
-%   A \emph{sequence} set by the \mykey{remember} key has a second copy
+%   A \emph{sequential content} set by the \mykey{remember} key has a second copy
 %   with the \mymeta{stored contents} of the previous compilation, whose
 %   name uses |prev| instead of |name| (\S\ref{subsec:remember}). The
 %   conditional \myhlc|\@@_seq_if_exist:nTF| tests if any of the two
-%   \emph{sequences} named by `|#1|' exists, the function
+%   \emph{sequential contents} named by `|#1|' exists, the function
 %   \myhlc|\@@_seq_count:n| returns the larger number of
 %   \mymeta{stored contents} of the two, or |0| if none exists, and the
 %   function \myhlc|\@@_seq_item:nn| returns the \mymeta{stored content}
 %   at the \mymeta{index} passed in `|#2|', from the previous compilation
 %   if it has it and from the current one otherwise. Without
 %   \mykey{remember}, and always in \hologo{plainTeX} and
-%   \hologo{ConTeXt}, only the current \emph{sequence} exists.
+%   \hologo{ConTeXt}, only the current \emph{sequential content} exists.
 %    \begin{macrocode}
 \prg_new_conditional:Npnn \@@_seq_if_exist:n #1 { TF }
   {
@@ -3830,7 +3813,7 @@ $ pdfdetach -saveall scontents.pdf
 %   }
 %   The function \myhlc|\@@_getfrom_seq:Nn| retrieves the
 %   \mymeta{stored contents} whose \mymeta{indexes} are in the sequence
-%   passed in `|#1|' from the \emph{sequence} named by `|#2|' and the function
+%   passed in `|#1|' from the \emph{sequential content} named by `|#2|' and the function
 %   \myhlc|\@@_getfrom_seq:nn| retrieves the one whose \mymeta{index} is
 %   passed in `|#1|', both with \myhlc|\@@_seq_item:nn|. Both raise the
 %   \enquote{errors} |undefined-storage| and |index-out-of-range|
@@ -3878,7 +3861,7 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}[int]{\@@_lastfrom_seq:n, \@@_lastfrom_seq:V}
 %   The function \myhlc|\@@_lastfrom_seq:n| saves the last
-%   \mymeta{stored content} of the \emph{sequence} named by `|#1|' in
+%   \mymeta{stored content} of the \emph{sequential content} named by `|#1|' in
 %   \myhlc|\g_@@_last_stored_tl| and rescans it with
 %   \myhlc|\@@_retokenize:V| after the group, when the keys
 %   \mykey{print-env} or \mykey{print-cmd} are active.
@@ -3902,13 +3885,13 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{Remembering contents between compilations}\label{subsec:remember}
 %
 % The \mykey{remember} key (\S\ref{key:package}) makes the
-% \mymeta{stored contents} of some \emph{sequences} available before they
-% are stored, as |\label| and |\ref| do with the references. At the end
-% of the document the \mymeta{stored contents} of these \emph{sequences}
+% \mymeta{stored contents} of some \emph{sequential contents} available before they
+% are stored, as \myhlc|\label| and \myhlc|\ref| do with the references. At the end
+% of the document the \mymeta{stored contents} of these \emph{sequential contents}
 % are written to the file \myfile{\textbackslash jobname.sct} and at the beginning of
-% the next compilation they are read in a second \emph{sequence}, that
+% the next compilation they are read in a second \emph{sequential content}, that
 % is used by \myhlc|\@@_seq_item:nn| (\S\ref{fun:sequences}). Each line
-% of the file has the name of the \emph{sequence} and one
+% of the file has the name of the \emph{sequential content} and one
 % \mymeta{stored content}, both converted to hexadecimal digits and
 % separated by `|=|', so that any character can be written and read
 % again. This is only available in \hologo{LaTeX}.
@@ -3916,8 +3899,8 @@ $ pdfdetach -saveall scontents.pdf
 % \subsubsection{Definition of variables for remembering contents}
 %
 % \begin{macro}[int]{\g_@@_remember_seq, \g_@@_remember_pending_bool}
-%   The global \emph{sequence} \myhlc|\g_@@_remember_seq| stores, as
-%   strings, the names of the \emph{sequences} set by the
+%   The global \emph{sequential content} \myhlc|\g_@@_remember_seq| stores, as
+%   strings, the names of the \emph{sequential contents} set by the
 %   \mykey{remember} key and the boolean
 %   \myhlc|\g_@@_remember_pending_bool| is true when a
 %   \mymeta{stored content} of one of them is requested and it is not
@@ -3947,7 +3930,7 @@ $ pdfdetach -saveall scontents.pdf
 %   are built with the |tl_build| functions, whose time grows with the
 %   number of lines and not with its square, as with
 %   \myhlc|\str_put_right:Nn|. The strings \myhlc|\l_@@_remember_name_str| and \myhlc|\l_@@_remember_item_str|
-%   save the name of the \emph{sequence} and the \mymeta{stored content}
+%   save the name of the \emph{sequential content} and the \mymeta{stored content}
 %   of a line.
 %    \begin{macrocode}
 %<*latex>
@@ -4026,11 +4009,11 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_if_pending:neF}
 %   The conditionals \myhlc|\@@_if_pending:nnT| and
 %   \myhlc|\@@_if_pending:nnF| test if the \mymeta{stored content} at the
-%   \mymeta{index} passed in `|#2|' of the remembered \emph{sequence} named
+%   \mymeta{index} passed in `|#2|' of the remembered \emph{sequential content} named
 %   by `|#1|' is not available yet, that is, if its absolute value is
 %   greater than the number of \mymeta{stored contents} of both copies. In
 %   that case \myhlc|\g_@@_remember_pending_bool| is set to true and the
-%   commands print nothing. For the \emph{sequences} that are not
+%   commands print nothing. For the \emph{sequential contents} that are not
 %   remembered it is always false and the \enquote{errors} of the commands
 %   are raised as usual.
 %    \begin{macrocode}
@@ -4060,13 +4043,13 @@ $ pdfdetach -saveall scontents.pdf
 %   The function \myhlc|\@@_remember_read:| reads the file
 %   \myfile{\textbackslash jobname.sct}, if it exists, line by line with
 %   \myhlc|\@@_remember_read_line:n|, and creates an empty copy of the
-%   remembered \emph{sequences} that are not in the file. The function
+%   remembered \emph{sequential contents} that are not in the file. The function
 %   \myhlc|\@@_remember_read_line:w| converts the name of the
-%   \emph{sequence} from hexadecimal digits and, if it is remembered,
+%   \emph{sequential content} from hexadecimal digits and, if it is remembered,
 %   saves the line in \myhlc|\g_@@_remember_old_tl| and adds the
 %   \mymeta{stored content}, converted from hexadecimal digits, to the
 %   copy of the previous compilation. The lines of the
-%   \emph{sequences} that are no longer remembered are ignored.
+%   \emph{sequential contents} that are no longer remembered are ignored.
 %    \begin{macrocode}
 %<*latex>
 \cs_new_protected:Npn \@@_remember_read:
@@ -4111,7 +4094,7 @@ $ pdfdetach -saveall scontents.pdf
 %     \@@_remember_write_item:nn,
 %   }
 %   The function \myhlc|\@@_remember_write:| writes the file
-%   \myfile{\textbackslash jobname.sct} if some \emph{sequence} is remembered: for each
+%   \myfile{\textbackslash jobname.sct} if some \emph{sequential content} is remembered: for each
 %   one that exists, \myhlc|\@@_remember_write_seq:n| converts its name
 %   to hexadecimal digits and \myhlc|\@@_remember_write_item:nn| writes a
 %   line for each \mymeta{stored content}, also saved in
@@ -4410,7 +4393,7 @@ $ pdfdetach -saveall scontents.pdf
 %   \myhlc|\@@_start_body:|, `|[|' and `\myhlc|%|' are part of the
 %   \mymarg{body env}. Any other token is turned into a string by
 %   \myhlc|\@@_first_token_str:N| and \myhlc|\@@_start_body_brace:n|
-%   removes a brace with |\let| and keeps it as a string. In all cases
+%   removes a brace with \myhlc|\let| and keeps it as a string. In all cases
 %   \myhlc|\@@_body_start:n| passes the spaces and this first token to
 %   \myhlc|\@@_file_tl_write_start:nn|, which reads the \mymarg{body env}
 %   and stores it in a token list or writes it to an
@@ -4587,7 +4570,7 @@ $ pdfdetach -saveall scontents.pdf
 %   removed by \myhlc|\@@_body_remove_first_eol:|.
 %   The active `\myhlc|^^M|' characters are replaced by `\myhlc|^^J|' in the
 %   output token list, which is written in one step to the
-%   \mymeta{output file}, if any, with `\myhlc|^^J|' as |\newlinechar|. Then
+%   \mymeta{output file}, if any, with `\myhlc|^^J|' as \myhlc|\newlinechar|. Then
 %   \myhlc|\@@_env_end_function:| leaves the closing command for the
 %   current format and the characters after it are rescanned with the
 %   \enquote{warning} |rescanning-text|.
@@ -4602,7 +4585,7 @@ $ pdfdetach -saveall scontents.pdf
         \@@_file_if_writable:nTF {#1}
           {
             \bool_set_true:N \l_@@_writable_bool
-            \@@_iow_open:Nn \l_@@_file_write_iow {#1}
+            \iow_open:Nn \l_@@_file_write_iow {#1}
           }
           { \bool_set_false:N \l_@@_writable_bool }
         \tl_clear:N \l_@@_save_every_body_lines_tl
@@ -4897,7 +4880,7 @@ $ pdfdetach -saveall scontents.pdf
 %   \mymarg{body env}. The function
 %   \myhlc|\@@_generic_end:| calls \myhlc|\@@_stop_environment:| and then
 %   \myhlc|\@@_finish_storing:NNN|, which stores the \mymarg{body env} in
-%   the \emph{sequence} and prints it if the \mykey{print-env} key is
+%   the \emph{sequential content} and prints it if the \mykey{print-env} key is
 %   active (\S\ref{fun:sequences}).
 %    \begin{macrocode}
 %<*core>
@@ -5308,7 +5291,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_define_verbatimsc:}
 %   The function \myhlc|\@@_define_verbatimsc:| defines the environment
 %   \myenv*{verbatimsc} for \LaTeX. The
-%   |\endverbatim| in the second argument is only needed for
+%   \myhlc|\endverbatim| in the second argument is only needed for
 %   compatibility with the \mypkg{verbatim}\cite{verbatim} package.
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_define_verbatimsc:
@@ -5359,7 +5342,7 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{The command \cs{Scontents}}\label{cmd:Scontents}
 %
 % The user-level command |\Scontents| stores its \mymarg{argument} in a
-% \emph{sequence}. It takes an optional \emph{starred argument}, an
+% \emph{sequential content}. It takes an optional \emph{starred argument}, an
 % optional argument with the \mymeta{keys} and the \mymarg{argument},
 % which is read in standard mode or, with the \emph{starred argument},
 % under the \emph{verbatim catcode} regimen. It is adapted from code by
@@ -5459,7 +5442,7 @@ $ pdfdetach -saveall scontents.pdf
 %   replaces them by spaces with \emph{catcode} 12, so the content of
 %   |\Scontents*| has the same tokens as the content of an environment.
 %   The active space is written as `|*|' with the \emph{lccode} of the
-%   space and |\lowercase|.
+%   space and \myhlc|\lowercase|.
 %    \begin{macrocode}
 \group_begin:
   \char_set_lccode:nn { `\* } { 32 }
@@ -5482,10 +5465,10 @@ $ pdfdetach -saveall scontents.pdf
 %   turns its spaces into spaces with \emph{catcode} 12 with
 %   \myhlc|\@@_Scontents_other_spaces:N| and replaces every
 %   `\myhlc|^^M|' by `\myhlc|^^J|'. In \hologo{LaTeX} it
-%   also replaces |\obeyedline|, added in \hologo{LaTeX} release 2024-06-01.
-%   The command |\obeyedline| is redefined with |\RenewDocumentCommand|
+%   also replaces \myhlc|\obeyedline|, added in \hologo{LaTeX} release 2024-06-01.
+%   The command \myhlc|\obeyedline| is redefined with \myhlc|\RenewDocumentCommand|
 %   because it can be modified by the user, which would return a low-level
-%   error. In \hologo{ConTeXt} |\obeyedline| is a command of the format,
+%   error. In \hologo{ConTeXt} \myhlc|\obeyedline| is a command of the format,
 %   protected in LMTX, and is not changed.
 %    \begin{macrocode}
 \NewDocumentCommand \@@_Scontents_verb_arg:w { +v }
@@ -5561,16 +5544,16 @@ $ pdfdetach -saveall scontents.pdf
 %
 % The user-level command |\getstored| takes an optional argument with the
 % \mymeta{index}, the last \mymeta{stored content} by default, and a
-% mandatory argument with the \mymarg{seq name}. It is robust.
+% mandatory argument with the \mymarg{name}. It is robust.
 %
 % \subsubsection{Internal functions for \cs[no-index]{getstored}}
 %
 % \begin{macro}[int]{\@@_getstored:nn}
 %   The function \myhlc|\@@_getstored:nn| rescans with
 %   \myhlc|\@@_retokenize:e| the \mymeta{stored content} at the
-%   \mymeta{index} passed in `|#1|' in the \emph{sequence} named by `|#2|',
+%   \mymeta{index} passed in `|#1|' in the \emph{sequential content} named by `|#2|',
 %   given by \myhlc|\@@_getfrom_seq:nn| (\S\ref{fun:sequences}), unless
-%   it is not available yet in a remembered \emph{sequence}
+%   it is not available yet in a remembered \emph{sequential content}
 %   (\S\ref{subsec:remember}).
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_getstored:nn #1 #2
@@ -5599,10 +5582,10 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{The command \cs{foreachsc}}\label{cmd:foreachsc}
 %
 % The user-level command |\foreachsc| runs |\getstored| on the
-% \mymeta{stored contents} of a \emph{sequence}. It takes an optional
+% \mymeta{stored contents} of a \emph{sequential content}. It takes an optional
 % argument with the \mymeta{keys} and a mandatory argument with the
-% \mymarg{seq name}, raising the \enquote{error} |undefined-storage| if
-% the \emph{sequence} does not exist.
+% \mymarg{name}, raising the \enquote{error} |undefined-storage| if
+% the \emph{sequential content} does not exist.
 %
 % \subsubsection{Definition of variables for \cs[no-index]{foreachsc}}
 %
@@ -5625,7 +5608,7 @@ $ pdfdetach -saveall scontents.pdf
 %     \l_@@_foreach_cmd_tl,
 %   }
 %   The token list \myhlc|\l_@@_foreachsc_arg_tl| saves the
-%   \mymarg{seq name}, the token list \myhlc|\l_@@_foreach_print_tl|
+%   \mymarg{name}, the token list \myhlc|\l_@@_foreach_print_tl|
 %   collects the code for each \mymeta{stored content}, built in the token
 %   list \myhlc|\l_@@_foreach_body_tl|, the boolean
 %   \myhlc|\l_@@_foreach_first_bool| is true for the first one, and the
@@ -5832,7 +5815,7 @@ $ pdfdetach -saveall scontents.pdf
 % The commands |\typestored| and |\meaningsc|, and |\mergesc| which uses
 % them internally, accept a single \emph{optional argument} with the
 % \mymeta{index}, \mymeta{1-end} or the range \mymeta{start-stop} of the
-% \mymeta{stored contents} in the \emph{sequence} along with the
+% \mymeta{stored contents} in the \emph{sequential content} along with the
 % \mymeta{keys}, this avoids the awkward
 % |\typestored[...]|\myoarg{keys}|{...}| syntax. The \mymeta{indexes} and
 % ranges are processed as unknown \mymeta{keys} of
@@ -5848,7 +5831,7 @@ $ pdfdetach -saveall scontents.pdf
 %     \l_@@_range_stop_tl,
 %   }
 %   The string variable \myhlc|\l_@@_current_seq_name_str| stores the name
-%   of the \emph{sequence} passed to |\typestored| or |\meaningsc|, it is
+%   of the \emph{sequential content} passed to |\typestored| or |\meaningsc|, it is
 %   used by \myhlc|\@@_parse_type_meaning_key:nn|. The string variable
 %   \myhlc|\l_@@_index_str| is used to check that an \mymeta{index} only
 %   has digits and the token lists \myhlc|\l_@@_range_start_tl| and
@@ -6012,11 +5995,11 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_typemeaning_setup:nn, \l_@@_pending_bool}
 %   The function \myhlc|\@@_typemeaning_setup:nn| is the common start of
 %   |\typestored| and |\meaningsc|, it saves the name of the
-%   \emph{sequence} passed in `|#2|', sets the \mymeta{keys} and the
+%   \emph{sequential content} passed in `|#2|', sets the \mymeta{keys} and the
 %   \mymeta{indexes} passed in `|#1|' and uses the first
 %   \mymeta{stored content} if no \mymeta{index} was given. The boolean
 %   \myhlc|\l_@@_pending_bool| is true if any of them is not available
-%   yet in a remembered \emph{sequence} (\S\ref{subsec:remember}).
+%   yet in a remembered \emph{sequential content} (\S\ref{subsec:remember}).
 %    \begin{macrocode}
 \bool_new:N \l_@@_pending_bool
 \cs_new_protected:Npn \@@_typemeaning_setup:nn #1 #2
@@ -6040,10 +6023,10 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{The command \cs{typestored}}\label{cmd:typestored}
 %
 % The user-level command |\typestored| prints the \mymeta{stored contents}
-% of a \emph{sequence} in the |verbatimsc| environment
+% of a \emph{sequential content} in the |verbatimsc| environment
 % (\S\ref{env:verbatimsc}). It takes an optional argument
 % (\S\ref{fun:range-parser}) and a mandatory argument with the
-% \mymarg{seq name}.
+% \mymarg{name}.
 %
 % \subsubsection{Definition of variables for \cs[no-index]{typestored}}
 %
@@ -6083,8 +6066,8 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_typestored:nn}
 %   The function \myhlc|\@@_typestored:nn| sets the \mymeta{keys} and the
 %   \mymeta{indexes} passed in `|#1|' with \myhlc|\@@_typemeaning_setup:nn|,
-%   gets the \mymeta{stored contents} of the \emph{sequence} named by `|#2|',
-%   writes them to the \texttt{.log} file if \mykey{debug-var} is true and
+%   gets the \mymeta{stored contents} of the \emph{sequential content} named by `|#2|',
+%   writes them to the \myfile{.log} file if \mykey{debug-var} is true and
 %   prints them with \myhlc|\@@_typestored:N| and writes them with
 %   \myhlc|\@@_file_write_cmd:VV|.
 %    \begin{macrocode}
@@ -6177,7 +6160,7 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{The command \cs{meaningsc}}\label{cmd:meaningsc}
 %
 % The user-level command |\meaningsc| prints the meaning of the
-% \mymeta{stored contents} of a \emph{sequence}. It takes the same
+% \mymeta{stored contents} of a \emph{sequential content}. It takes the same
 % arguments as |\typestored| (\S\ref{cmd:typestored}).
 %
 % \subsubsection{Definition of variables for \cs[no-index]{meaningsc}}
@@ -6195,7 +6178,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_meaningsc:nn}
 %   The function \myhlc|\@@_meaningsc:nn| sets the \mymeta{keys} and the
 %   \mymeta{indexes} passed in `|#1|' with \myhlc|\@@_typemeaning_setup:nn|
-%   and calls \myhlc|\@@_meaningsc:n| with the \emph{sequence} named by
+%   and calls \myhlc|\@@_meaningsc:n| with the \emph{sequential content} named by
 %   `|#2|'.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_meaningsc:nn #1 #2
@@ -6218,12 +6201,12 @@ $ pdfdetach -saveall scontents.pdf
 %   character active. It gets the \mymeta{stored contents}, replaces the
 %   ends of line and \myhlc|\c_@@_hidden_space_str| by spaces and each
 %   \texttt{TAB} character, active or read from a remembered
-%   \emph{sequence} (\S\ref{subsec:remember}), by as many spaces as the
+%   \emph{sequential content} (\S\ref{subsec:remember}), by as many spaces as the
 %   \mykey{width-tab} key was set to, prints them as a string with
 %   \myhlc|\tl_to_str:N| and writes them with
 %   \myhlc|\@@_file_write_cmd:VV|. The string is made with
 %   \myhlc|\tl_to_str:N| and not with \myhlc|\cs_replacement_spec:N|
-%   because in \hologo{ConTeXt} LMTX the |\meaning| of LuaMetaTeX writes
+%   because in \hologo{ConTeXt} LMTX the \myhlc|\meaning| of LuaMetaTeX writes
 %   one space for several consecutive spaces.
 %    \begin{macrocode}
 \group_begin:
@@ -6274,9 +6257,9 @@ $ pdfdetach -saveall scontents.pdf
 %
 % The user-level command |\mergesc| takes an optional argument with the
 % \mymeta{keys} and a mandatory argument with a \emph{comma separated
-% list} of \mymarg{seq name} followed by an optional \mymeta{index} or
+% list} of \mymarg{name} followed by an optional \mymeta{index} or
 % range. It assembles the \mymeta{stored contents} in a temporary
-% \emph{internal sequence} and passes it to |\typestored| or |\meaningsc|,
+% \emph{internal sequential content} and passes it to |\typestored| or |\meaningsc|,
 % or rescans it as |\getstored| does.
 %
 % \subsubsection{Definition of variables for \cs[no-index]{mergesc}}
@@ -6345,7 +6328,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_mergesc_code:nn}
 %   The function \myhlc|\@@_mergesc_code:nn| sets the known \mymeta{keys}
 %   passed in `|#1|', saves the others in \myhlc|\l_@@_mergesc_keys_tl|,
-%   assembles the \emph{internal sequence} from the list passed in `|#2|'
+%   assembles the \emph{internal sequential content} from the list passed in `|#2|'
 %   and, if it is not empty, passes it to \myhlc|\@@_mergesc_cmd:nn|.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_mergesc_code:nn #1 #2
@@ -6379,18 +6362,18 @@ $ pdfdetach -saveall scontents.pdf
 %   }
 %   The function \myhlc|\@@_mergesc_parse_list:n| parses each item of the
 %   list with \myhlc|\@@_mergesc_parse_item:n|, which passes the
-%   \mymarg{seq name} between braces to \myhlc|\@@_parse_mergesc:nw| when
+%   \mymarg{name} between braces to \myhlc|\@@_parse_mergesc:nw| when
 %   the item has no \mymeta{index}, because the \emph{comma separated
 %   list} removes the braces around an item. The function
 %   \myhlc|\@@_parse_mergesc:nw| raises the \enquote{error}
-%   |undefined-storage| if the \emph{sequence} does not exist and uses all
-%   the \mymeta{stored contents} of the \emph{sequence} if there is no
+%   |undefined-storage| if the \emph{sequential content} does not exist and uses all
+%   the \mymeta{stored contents} of the \emph{sequential content} if there is no
 %   \mymeta{index}. The function \myhlc|\@@_parse_mergesc_aux:nw| uses
 %   \myhlc|\@@_range_parser:nnn| (\S\ref{fun:range-parser}) and
 %   \myhlc|\@@_mergesc_put_item:nn| adds each \mymeta{stored content} to
-%   the \emph{internal sequence} or raises the \enquote{error}
+%   the \emph{internal sequential content} or raises the \enquote{error}
 %   |index-out-of-range|, except for the \mymeta{stored contents} that
-%   are not available yet in a remembered \emph{sequence}
+%   are not available yet in a remembered \emph{sequential content}
 %   (\S\ref{subsec:remember}). Finally the end of line of the last
 %   \mymeta{stored content} is removed with
 %   \myhlc|\@@_remove_trailing_eol:N|.
@@ -6467,7 +6450,7 @@ $ pdfdetach -saveall scontents.pdf
 % \begin{macro}[int]{\@@_mergesc_getstored:nn, \@@_mergesc_join:nn}
 %   The function \myhlc|\@@_mergesc_getstored:nn|, set by the
 %   \mykey{getstored} key, joins the \mymeta{stored contents} of the
-%   \emph{internal sequence} passed in `|#2|' in
+%   \emph{internal sequential content} passed in `|#2|' in
 %   \myhlc|\g_@@_last_stored_tl| separated by an end of line, added by
 %   \myhlc|\@@_mergesc_join:nn| before each one except the first, adds
 %   \myhlc|\c_@@_hidden_space_str| at the end, because the last one has
@@ -6535,8 +6518,8 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}{\countsc}
 %   Defines the user command \ics*{countsc}, which counts the
-%   \mymeta{stored contents} in the \emph{sequence}. If the
-%   \emph{sequence} does not exist, the \enquote{error}
+%   \mymeta{stored contents} in the \emph{sequential content}. If the
+%   \emph{sequential content} does not exist, the \enquote{error}
 %   |undefined-storage| is raised and |0| is returned.
 %    \begin{macrocode}
 \NewExpandableDocumentCommand \countsc { m }
@@ -6555,7 +6538,7 @@ $ pdfdetach -saveall scontents.pdf
 %
 % \begin{macro}{\cleanseqsc}
 %   Defines the user command \ics*{cleanseqsc}, which removes all the
-%   \mymeta{stored contents} in the \emph{sequence}.
+%   \mymeta{stored contents} in the \emph{sequential content}.
 %    \begin{macrocode}
 \NewDocumentCommand \cleanseqsc { m }
   {
@@ -6568,7 +6551,7 @@ $ pdfdetach -saveall scontents.pdf
 % \subsection{Programming interface}\label{fun:api}
 %
 % The public functions of \mypkg*[no-index]{scontents} for \mypkg{expl3}
-% (\S\ref{sec:api}), they use the functions for sequences
+% (\S\ref{sec:api}), they use the functions for sequential contents
 % (\S\ref{fun:sequences}).
 %
 % \subsubsection{Definition of variables for the programming interface}
@@ -6613,7 +6596,7 @@ $ pdfdetach -saveall scontents.pdf
 %   \myhlc|\@@_remove_trailing_eol:N|. Otherwise the token list is empty
 %   and the \enquote{errors} |undefined-storage| or |index-out-of-range|
 %   are raised, except for a \mymeta{stored content} that is not available
-%   yet in a remembered \emph{sequence} (\S\ref{subsec:remember}).
+%   yet in a remembered \emph{sequential content} (\S\ref{subsec:remember}).
 %    \begin{macrocode}
 \cs_new_protected:Npn \scontents_get:nnN #1 #2 #3
   { \@@_get:neN {#1} { \int_eval:n {#2} } #3 }
@@ -6689,9 +6672,9 @@ $ pdfdetach -saveall scontents.pdf
 %   `|#1|' is blank or |sc!internal|. Otherwise it reads the content passed
 %   in `|#2|' again, as a string, with \myhlc|\tl_gset_rescan:Nnn| and the
 %   \emph{catcodes} set by \myhlc|\@@_gput_catcodes:|, the same that the
-%   environment uses (\S\ref{sec:api}). The |\endlinechar| is $-1$ in a
+%   environment uses (\S\ref{sec:api}). The \myhlc|\endlinechar| is $-1$ in a
 %   group, so the text is read as one line and each `\myhlc|^^J|' is kept
-%   as a character, also inside |\ExplSyntaxOn|. Then it adds
+%   as a character, also inside \myhlc|\ExplSyntaxOn|. Then it adds
 %   \myhlc|\c_@@_hidden_space_str| if the key \mykey{force-eol} is false
 %   and stores the result with \myhlc|\@@_store_gput:nn|.
 %    \begin{macrocode}
@@ -6825,7 +6808,7 @@ $ pdfdetach -saveall scontents.pdf
 %   \mymarg{code} passed in `|#2|'. The function
 %   \myhlc|\@@_run_store_hook:n|, called at the end of each environment
 %   created with |\newenvsc|, calls it if it exists, the content was
-%   stored and the name of the \emph{sequence} is not blank, with this
+%   stored and the name of the \emph{sequential content} is not blank, with this
 %   name and the number of \mymeta{stored contents} of the current
 %   compilation, that is, the \mymeta{index} of the last one.
 %    \begin{macrocode}
