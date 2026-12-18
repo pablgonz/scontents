@@ -27,7 +27,7 @@
 %%                                 t-scontents.mkiv and
 %%                                 scontents-code.tex.
 %% 
-\def\ScontentsCoreFileDate{2026-11-26}%
+\def\ScontentsCoreFileDate{2026-12-18}%
 \begingroup
   \catcode32=10
   \endlinechar=32
@@ -72,9 +72,10 @@
 \next
 \cs_generate_variant:Nn \tl_replace_all:Nnn { NeV }
 \cs_generate_variant:Nn \str_remove_all:Nn { NV }
-\cs_generate_variant:Nn \seq_use:Nn { NV }
 \cs_generate_variant:Nn \prop_gput:Nnn { cen, ceV }
 \cs_generate_variant:Nn \prop_get:NnN { ceN }
+\cs_generate_variant:Nn \keys_set:nn { eV }
+\cs_generate_variant:Nn \keys_define:nn { eV }
 \cs_generate_variant:Nn \prop_item:Nn { ce }
 \cs_generate_variant:Nn \__scontents_retokenize:n { V, e }
 \quark_new:N \q__scontents_stop
@@ -120,6 +121,18 @@
   {
     The~keys~'store-env',~'store-cmd'~and~'store-all'~need~a~non-empty~
     sequence~name.~The~content~will~not~be~stored.
+  }
+\msg_new:nnnn { scontents } { reserved-env-key }
+  { The~key~'#2'~cannot~be~defined~for~'#1'~\msg_line_context:. }
+  {
+    The~key~'#2'~is~used~by~scontents.~Use~another~name~for~the~key~
+    of~the~environment~'#1'.~The~key~will~not~be~defined.
+  }
+\msg_new:nnnn { scontents } { reserved-store-name }
+  { The~sequence~name~'#1'~is~reserved~\msg_line_context:. }
+  {
+    The~sequence~'#1'~is~used~internally~by~'\iow_char:N\\mergesc'.~
+    The~content~will~not~be~stored.
   }
 \msg_new:nnn { scontents } { writing-file }
   { Writing~file~'#1'. }
@@ -188,7 +201,7 @@
   }
 \msg_new:nnnn { scontents } { env-key-value-unknown }
   {
-    The~key~'#1=#2'~is~unknown~by~environment~
+    The~key~'#1'~with~value~'#2'~is~unknown~by~environment~
     '\l__scontents_env_name_tl'~and~is~being~ignored.
   }
   {
@@ -208,7 +221,7 @@
   }
 \msg_new:nnnn { scontents } { cmd-key-value-unknown }
   {
-    The~key~'#1=#2'~is~unknown~by~command~
+    The~key~'#1'~with~value~'#2'~is~unknown~by~command~
     \c_backslash_str \l__scontents_cmd_name_tl \c_space_tl
     and~is~being~ignored~\msg_line_context:.
   }
@@ -388,7 +401,7 @@
     \int_gincr:c { g__scontents_#1_int }
     \prop_gput:cen { g__scontents_#1_prop } { \int_use:c { g__scontents_#1_int } } {#2}
   }
-\cs_generate_variant:Nn \__scontents_store_gput:nn { eV, ne }
+\cs_generate_variant:Nn \__scontents_store_gput:nn { eV, ne, nV }
 \cs_new:Npn \__scontents_store_count:n #1 { \int_use:c { g__scontents_#1_int } }
 \cs_new:Npn \__scontents_store_item:nn #1 #2
   { \__scontents_store_item_aux:nf {#1} { \int_eval:n {#2} } }
@@ -615,7 +628,8 @@
   {
     \tl_set:Nn \l__scontents_environment_keys_tl {#1}
     \__scontents_normalise_line_ends:N \l__scontents_environment_keys_tl
-    \keys_set:nV { scontents / scontents } \l__scontents_environment_keys_tl
+    \keys_set:eV { scontents / env / \l__scontents_env_name_tl }
+      \l__scontents_environment_keys_tl
     \__scontents_start_body:
   }
 \cs_new_eq:NN \l__scontents_tmp_token \scan_stop:
@@ -995,18 +1009,63 @@
       \l__scontents_name_seq_env_tl
       \l__scontents_print_env_bool
   }
+\cs_new_protected:Nn \__scontents_restore_env_catcodes:
+  {
+    \char_set_catcode:nn { 9 } { \l__scontents_tab_catcode_int }
+    \char_set_catcode:nn { 13 } { \l__scontents_eol_catcode_int }
+    \char_set_catcode:nn { 32 } { \l__scontents_space_catcode_int }
+    \char_set_catcode:nn { 37 } { \l__scontents_percent_catcode_int }
+  }
+\tl_new:N \l__scontents_initial_keys_tl
+\tl_new:N \l__scontents_initial_own_keys_tl
+\cs_new_protected:Npn \__scontents_initial_keys:nn #1 #2
+  {
+    \bool_lazy_and:nnTF
+      { \seq_if_exist_p:c { l__scontents_env_#1_keys_seq } }
+      { ! \seq_if_empty_p:c { l__scontents_env_#1_keys_seq } }
+      {
+        \tl_clear:N \l__scontents_initial_keys_tl
+        \tl_clear:N \l__scontents_initial_own_keys_tl
+        \keyval_parse:nnn
+          { \__scontents_initial_keys_split:nn {#1} }
+          { \__scontents_initial_keys_split:nnn {#1} }
+          {#2}
+        \keys_set:nV { scontents } \l__scontents_initial_keys_tl
+        \keys_set:eV { scontents / env / #1 } \l__scontents_initial_own_keys_tl
+      }
+      { \keys_set:nn { scontents } {#2} }
+  }
+\cs_new_protected:Npn \__scontents_initial_keys_split:nn #1 #2
+  { \__scontents_initial_keys_add:nnn {#1} {#2} { {#2} } }
+\cs_new_protected:Npn \__scontents_initial_keys_split:nnn #1 #2 #3
+  { \__scontents_initial_keys_add:nnn {#1} {#2} { {#2} = {#3} } }
+\cs_new_protected:Npn \__scontents_initial_keys_add:nnn #1 #2 #3
+  {
+    \tl_set:Nn \l__scontents_keys_name_tl {#2}
+    \seq_if_in:cVTF { l__scontents_env_#1_keys_seq } \l__scontents_keys_name_tl
+      { \tl_put_right:Nn \l__scontents_initial_own_keys_tl { #3 , } }
+      { \tl_put_right:Nn \l__scontents_initial_keys_tl { #3 , } }
+  }
 \cs_new_protected:Npn \__scontents_setting_env:nn #1 #2
   {
+    \keys_define:nn { scontents / env }
+      { #1 .inherit:n = scontents / scontents }
+    \keys_define:nn { scontents / env / #1 }
+      { unknown .code:n = { \__scontents_unknown_keys_env:n {##1} } }
     \cs_new_protected:cpn { __scontents_#1_begin: }
       {
         \tl_set:Nn \l__scontents_env_name_tl {#1}
         \tl_set:Nn \l__scontents_cmd_name_tl { newenvsc }
-        \keys_set:nn { scontents } {#2}
+        \__scontents_initial_keys:nn {#1} {#2}
         \__scontents_setup_verb_processor:
         \__scontents_generic_begin:
       }
     \cs_new_protected:cpn { __scontents_#1_end: }
-      { \__scontents_generic_end: }
+      {
+        \__scontents_generic_end:
+        \__scontents_restore_env_catcodes:
+        \__scontents_run_store_hook:n {#1}
+      }
     \__scontents_define_env:ooo
       { \tl_to_str:n {#1} }
       { \cs:w __scontents_#1_begin: \cs_end: }
@@ -1123,7 +1182,8 @@
     \__scontents_getstored:nn {#1} {#2}
   }
 \tl_new:N   \l__scontents_foreachsc_arg_tl
-\seq_new:N  \l__scontents_foreach_print_seq
+\tl_new:N   \l__scontents_foreach_print_tl
+\bool_new:N \l__scontents_foreach_first_bool
 \tl_new:N   \g__scontents_foreach_exec_tl
 \tl_new:N   \l__scontents_foreach_before_tl
 \bool_new:N \l__scontents_foreach_before_bool
@@ -1178,7 +1238,6 @@
                                 },
     wrapper .value_required:n = true,
     sep     .tl_set:N         = \l__scontents_foreach_sep_tl,
-    sep     .initial:n        = { },
     sep     .value_required:n = true,
     unknown .code:n           = { \__scontents_unknown_keys_cmd:n {#1} },
   }
@@ -1199,7 +1258,8 @@
     \group_begin:
       \tl_if_novalue:nF {#1} { \keys_set:nn { scontents / foreachsc } {#1} }
       \tl_set:Nn \l__scontents_foreachsc_arg_tl {#2}
-      \seq_clear:N \l__scontents_foreach_print_seq
+      \tl_build_begin:N \l__scontents_foreach_print_tl
+      \bool_set_true:N \l__scontents_foreach_first_bool
       \bool_if:NF \l__scontents_foreach_stop_bool
         {
           \int_set:Nn \l__scontents_foreach_stop_int
@@ -1210,10 +1270,8 @@
         { \l__scontents_foreach_step_int }
         { \l__scontents_foreach_stop_int }
         \__scontents_foreach_add_body:n
-      \tl_gset:Ne \g__scontents_foreach_exec_tl
-        {
-          \seq_use:NV \l__scontents_foreach_print_seq \l__scontents_foreach_sep_tl
-        }
+      \tl_build_end:N \l__scontents_foreach_print_tl
+      \tl_gset_eq:NN \g__scontents_foreach_exec_tl \l__scontents_foreach_print_tl
     \group_end:
     \exp_after:w \tl_gclear:N
     \exp_after:w \g__scontents_foreach_exec_tl
@@ -1228,14 +1286,17 @@
       }
     \bool_if:NT \l__scontents_foreach_wrapper_bool
       { \__scontents_foreach_wrap:V \l__scontents_foreach_body_tl }
-    \seq_put_right:Ne \l__scontents_foreach_print_seq
+    \tl_build_put_right:Ne \l__scontents_foreach_print_tl
       {
+        \bool_if:NF \l__scontents_foreach_first_bool
+          { \exp_not:V \l__scontents_foreach_sep_tl }
         \bool_if:NT \l__scontents_foreach_before_bool
           { \exp_not:V \l__scontents_foreach_before_tl }
         \exp_not:V \l__scontents_foreach_body_tl
         \bool_if:NT \l__scontents_foreach_after_bool
           { \exp_not:V \l__scontents_foreach_after_tl }
       }
+    \bool_set_false:N \l__scontents_foreach_first_bool
   }
 \cs_new_protected:Npn \__scontents_foreach_wrap:n #1
   { \tl_set:No \l__scontents_foreach_body_tl { \__scontents_foreach_wrapper:n {#1} } }
@@ -1705,6 +1766,113 @@
       }
   }
 \cs_generate_variant:Nn \__scontents_map_inline:nn { ne }
+\tl_new:N \g__scontents_gput_tl
+\cs_new_protected:Nn \__scontents_gput_catcodes:
+  {
+    \seq_map_function:NN \l_char_special_seq \char_set_catcode_other:N
+    \int_step_function:nnnN { 128 } { 1 } { 255 } \char_set_catcode_letter:n
+    \char_set_catcode_other:n { 10 }
+    \__scontents_make_control_chars_active:
+  }
+\cs_new_protected:Npn \scontents_gput:nn #1 #2
+  {
+    \tl_if_blank:nTF {#1}
+      { \msg_error:nn { scontents } { empty-store-name } }
+      {
+        \str_if_eq:nnTF {#1} { sc!internal }
+          { \msg_error:nnn { scontents } { reserved-store-name } {#1} }
+          {
+            \group_begin:
+              \int_set:Nn \tex_endlinechar:D { -1 }
+              \tl_gset_rescan:Nnn \g__scontents_gput_tl
+                { \__scontents_gput_catcodes: } {#2}
+            \group_end:
+            \bool_if:NF \l__scontents_forced_eol_bool
+              {
+                \tl_gput_right:Ne \g__scontents_gput_tl
+                  { \c__scontents_hidden_space_str }
+              }
+            \__scontents_store_gput:nV { name_#1 } \g__scontents_gput_tl
+            \tl_gclear:N \g__scontents_gput_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \scontents_gput:nn { nV, ne }
+\tl_new:N \l__scontents_keys_define_tl
+\tl_new:N \l__scontents_keys_name_tl
+\cs_new_protected:Npn \scontents_keys_define:nn #1 #2
+  {
+    \tl_clear:N \l__scontents_keys_define_tl
+    \keyval_parse:nnn
+      { \__scontents_keys_check:nn {#1} }
+      { \__scontents_keys_check:nnn {#1} }
+      {#2}
+    \keys_define:eV { scontents / env / #1 } \l__scontents_keys_define_tl
+  }
+\cs_new_protected:Npn \__scontents_keys_check:nn #1 #2
+  {
+    \__scontents_keys_check_name:w #2 . \q__scontents_stop
+    \__scontents_keys_if_free:nT {#1}
+      {
+        \__scontents_keys_save_name:n {#1}
+        \tl_put_right:Nn \l__scontents_keys_define_tl { {#2} , }
+      }
+  }
+\cs_new_protected:Npn \__scontents_keys_check:nnn #1 #2 #3
+  {
+    \__scontents_keys_check_name:w #2 . \q__scontents_stop
+    \__scontents_keys_if_free:nT {#1}
+      {
+        \__scontents_keys_save_name:n {#1}
+        \tl_put_right:Nn \l__scontents_keys_define_tl { {#2} = {#3} , }
+      }
+  }
+\cs_new_protected:Npn \__scontents_keys_save_name:n #1
+  {
+    \seq_if_exist:cF { l__scontents_env_#1_keys_seq }
+      { \seq_new:c { l__scontents_env_#1_keys_seq } }
+    \seq_if_in:cVF { l__scontents_env_#1_keys_seq } \l__scontents_keys_name_tl
+      {
+        \seq_put_right:cV { l__scontents_env_#1_keys_seq }
+          \l__scontents_keys_name_tl
+      }
+  }
+\cs_new_protected:Npn \__scontents_keys_check_name:w #1 . #2 \q__scontents_stop
+  { \tl_set:Ne \l__scontents_keys_name_tl { \tl_trim_spaces:n {#1} } }
+\cs_new_protected:Npn \__scontents_keys_if_free:nT #1 #2
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:Vn \l__scontents_keys_name_tl { unknown } }
+      { \keys_if_exist_p:nV { scontents / scontents } \l__scontents_keys_name_tl }
+      {
+        \msg_error:nnnV { scontents } { reserved-env-key }
+          {#1} \l__scontents_keys_name_tl
+      }
+      {#2}
+  }
+\prg_generate_conditional_variant:Nnn \keys_if_exist:nn { nV } { p }
+\cs_new_protected:Npn \scontents_set_store_hook:nn #1 #2
+  { \cs_gset_protected:cpn { __scontents_store_hook_#1:nn } ##1 ##2 {#2} }
+\cs_new_protected:Npn \__scontents_run_store_hook:n #1
+  {
+    \cs_if_exist:cT { __scontents_store_hook_#1:nn }
+      {
+        \bool_lazy_and:nnT
+          { \l__scontents_storing_bool }
+          { ! \tl_if_blank_p:V \l__scontents_name_seq_env_tl }
+          {
+            \use:e
+              {
+                \exp_not:c { __scontents_store_hook_#1:nn }
+                  { \exp_not:V \l__scontents_name_seq_env_tl }
+                  {
+                    \__scontents_store_count:n
+                      { name_ \l__scontents_name_seq_env_tl }
+                  }
+              }
+          }
+      }
+  }
 \file_input_stop:
 %% 
 %%

@@ -1,4 +1,4 @@
-Changes in v3.0 2026-11-26:
+Changes in v3.0 2026-12-18:
 – The stored contents are saved in linked property lists (l3prop)
   instead of seq variables: storing and getting them by their index
   takes the same time with few or many stored contents. With 1000

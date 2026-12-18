@@ -27,7 +27,7 @@
 %%                                 t-scontents.mkiv and
 %%                                 scontents-code.tex.
 %% 
-\def\ScontentsFileDate{2026-11-26}%
+\def\ScontentsFileDate{2026-12-18}%
 \def\ScontentsFileVersion{3.0}%
 \def\ScontentsFileDescription{Stores LaTeX contents in memory or files}%
 \NeedsTeXFormat{LaTeX2e}[2026-11-01]
@@ -137,7 +137,7 @@
   {
     verb-env .bool_set:N        = \l__scontents_verb_env_bool,
     verb-env .initial:n         = true,
-    verb-env .default:n         = true,
+    verb-env .value_required:n  = true,
     verb-env .usage:n           = preamble,
   }
 \tl_set:Nn \l__scontents_cmd_name_tl { usepackage }
@@ -150,8 +150,8 @@
 \cs_gset_eq:NN \__scontents_esphack: \@esphack
 \ior_new:N \g__scontents_remember_ior
 \iow_new:N \g__scontents_remember_iow
-\str_new:N \g__scontents_remember_old_str
-\str_new:N \l__scontents_remember_new_str
+\tl_new:N  \g__scontents_remember_old_tl
+\tl_new:N  \l__scontents_remember_new_tl
 \str_new:N \l__scontents_remember_name_str
 \str_new:N \l__scontents_remember_item_str
 \msg_new:nnn { scontents } { remember-rerun }
@@ -160,12 +160,14 @@
   { There~were~undefined~stored~contents. }
 \cs_new_protected:Npn \__scontents_remember_read:
   {
+    \tl_build_gbegin:N \g__scontents_remember_old_tl
     \ior_open:NnT \g__scontents_remember_ior { \c_sys_jobname_str .sct }
       {
         \ior_str_map_inline:Nn \g__scontents_remember_ior
           { \__scontents_remember_read_line:n {##1} }
         \ior_close:N \g__scontents_remember_ior
       }
+    \tl_build_gend:N \g__scontents_remember_old_tl
     \seq_map_inline:Nn \g__scontents_remember_seq
       {
         \__scontents_store_if_exist:nF { prev_##1 }
@@ -182,7 +184,7 @@
     \str_set_convert:Nnnn \l__scontents_remember_name_str {#1} { utf8/hex } { }
     \seq_if_in:NVT \g__scontents_remember_seq \l__scontents_remember_name_str
       {
-        \str_gput_right:Nn \g__scontents_remember_old_str { #1 = #2 , }
+        \tl_build_gput_right:Nn \g__scontents_remember_old_tl { #1 = #2 , }
         \str_set_convert:Nnnn \l__scontents_remember_item_str {#2} { utf8/hex } { }
         \__scontents_store_gput:eV { prev_ \l__scontents_remember_name_str }
           \l__scontents_remember_item_str
@@ -192,11 +194,12 @@
   {
     \seq_if_empty:NF \g__scontents_remember_seq
       {
-        \str_clear:N \l__scontents_remember_new_str
+        \tl_build_begin:N \l__scontents_remember_new_tl
         \iow_open:Nn \g__scontents_remember_iow { \c_sys_jobname_str .sct }
         \seq_map_function:NN \g__scontents_remember_seq \__scontents_remember_write_seq:n
         \iow_close:N \g__scontents_remember_iow
-        \str_if_eq:NNTF \g__scontents_remember_old_str \l__scontents_remember_new_str
+        \tl_build_end:N \l__scontents_remember_new_tl
+        \str_if_eq:NNTF \g__scontents_remember_old_tl \l__scontents_remember_new_tl
           {
             \bool_if:NT \g__scontents_remember_pending_bool
               { \msg_warning:nn { scontents } { remember-undefined } }
@@ -218,7 +221,7 @@
     \str_set_convert:Nnnn \l__scontents_remember_item_str {#2} { } { utf8/hex }
     \iow_now:Ne \g__scontents_remember_iow
       { \l__scontents_remember_name_str = \l__scontents_remember_item_str }
-    \str_put_right:Ne \l__scontents_remember_new_str
+    \tl_build_put_right:Ne \l__scontents_remember_new_tl
       { \l__scontents_remember_name_str = \l__scontents_remember_item_str , }
   }
 \hook_gput_code:nnn { begindocument } { scontents }
@@ -270,7 +273,7 @@
       { \l__scontents_verb_env_bool }
       { ! \cs_if_exist_p:N \verbatimsc }
       {
-        \IfDocumentMetadataTF { \__scontents_verbatimsc_instance: } { }
+        \IfDocumentMetadataT { \__scontents_verbatimsc_instance: }
         \__scontents_define_verbatimsc:
       }
   }

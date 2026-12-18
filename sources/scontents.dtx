@@ -1770,8 +1770,10 @@ This text is in the outer environment (after nested).
 % Adds the \mymarg{content} at the end of the \emph{sequence}
 % \mymarg{seq name}, globally, creating it if it does not exist, as one
 % environment \myenv*[no-index]{scontents} does: \myhlc|\scontents_count:n|
-% grows by one and the \mymarg{index} |-1| refers to it. The
-% \mymarg{content} is converted to a string and stored with the same
+% grows by one and the \mymarg{index} |-1| refers to it.
+% \end{function}
+%
+% The \mymarg{content} is converted to a string and stored with the same
 % tokens as the content of the environment, the lines are separated by
 % \myhlc|^^J| and the mark that hides the last end of line is added unless
 % the key \mykey{force-eol} is true. An empty \mymarg{content} is stored
@@ -1793,7 +1795,6 @@ This text is in the outer environment (after nested).
 % \iffalse
 %</example>
 % \fi
-% \end{function}
 %
 % \begin{function}{\scontents_map_inline:nn}
 %   \begin{syntax}
@@ -1803,8 +1804,10 @@ This text is in the outer environment (after nested).
 % the \emph{sequence} \mymarg{seq name}, in order, the
 % \mymeta{stored content} is `|#1|'. The \mymarg{inline function} can use
 % the other functions and \myhlc|\scontents_map_inline:nn| again. If the
-% \emph{sequence} does not exist an \enquote{error} is returned. For
-% example, this shows in the \texttt{.log} file each
+% \emph{sequence} does not exist an \enquote{error} is returned.
+% \end{function}
+%
+% For example, this shows in the \texttt{.log} file each
 % \mymeta{stored content} of the \emph{sequence} |data| converted to
 % uppercase:
 % \iffalse
@@ -1819,7 +1822,7 @@ This text is in the outer environment (after nested).
 % \iffalse
 %</example>
 % \fi
-% \end{function}
+%
 %
 % Each environment created with |\newenvsc|, also the base environment
 % \myenv*[no-index]{scontents}, reads its \mymeta{keys} in its own family
@@ -1837,14 +1840,16 @@ This text is in the outer environment (after nested).
 % \myhlc|\keys_define:nn|, for the environment \mymarg{env name}. A
 % \mymeta{key} of \mypkg*[no-index]{scontents} or the \mymeta{key}
 % |unknown| can not be defined, an \enquote{error} is returned and the item
-% is ignored. It can be used before or after |\newenvsc| and the
+% is ignored.
+% \end{function}
+%
+% It can be used before or after |\newenvsc| and the
 % \mymeta{keys} can also be given in the \mymeta{initial keys} of
 % |\newenvsc|. As with \myhlc|\keys_define:nn|, the \mymeta{keys} are
 % defined locally, so it must be used outside a group. Do not use
 % \myhlc|\keys_define:nn| directly in the family of the environment, since
 % it can hide the \mymeta{keys} of \mypkg*[no-index]{scontents} and they
 % are not accepted in the \mymeta{initial keys}.
-% \end{function}
 %
 % \begin{function}{\scontents_set_store_hook:nn}
 %   \begin{syntax}
@@ -1857,7 +1862,10 @@ This text is in the outer environment (after nested).
 % the \mymeta{index} of the new \mymeta{stored content}, and the
 % \emph{catcodes} are those of the document. The \mymarg{code} is not
 % executed if the content was not stored. A new call replaces the
-% previous \mymarg{code}. For example, this saves the \mymeta{key} |label|
+% previous \mymarg{code}.
+% \end{function}
+%
+% For example, this saves the \mymeta{key} |label|
 % of the environment |myenv| with the \emph{sequence} and the
 % \mymeta{index} of each \mymeta{stored content}:
 % \iffalse
@@ -1883,7 +1891,6 @@ This text is in the outer environment (after nested).
 % \iffalse
 %</example>
 % \fi
-% \end{function}
 %
 % \section[The \textnormal{\texttt{scontents}} package in action]{The \mypkg*[no-index]{scontents} package in action}
 %
@@ -2390,7 +2397,7 @@ $ pdfdetach -saveall scontents.pdf
 % Now we define some common macros to hold the package date and version:
 %    \begin{macrocode}
 %<*loader>
-\def\ScontentsFileDate{2026-11-26}%
+\def\ScontentsFileDate{2026-12-18}%
 \def\ScontentsFileVersion{3.0}%
 \def\ScontentsFileDescription{Stores LaTeX contents in memory or files}%
 %    \end{macrocode}
@@ -2502,7 +2509,7 @@ $ pdfdetach -saveall scontents.pdf
 % was copied from \myfile{expl3-code.tex}.
 %    \begin{macrocode}
 %<*core>
-\def\ScontentsCoreFileDate{2026-11-26}%
+\def\ScontentsCoreFileDate{2026-12-18}%
 \begingroup
   \catcode32=10
   \endlinechar=32

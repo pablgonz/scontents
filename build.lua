@@ -46,7 +46,7 @@
 -- General package identification
 module     = "scontents"
 pkgversion = "3.0"
-pkgdate    = "2026-11-26"
+pkgdate    = "2026-12-18"
 ltxrelease = "2026-11-01"
 
 -- Configuration of files for build and installation
